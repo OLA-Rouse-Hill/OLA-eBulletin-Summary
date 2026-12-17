@@ -1,0 +1,43 @@
+name: Summarise bulletin
+run-name: Summarise ${{ inputs.request }}
+
+# Started by the web page (index.html). The page uploads the bulletins to the data repository
+# and passes the upload's id here. The keys stay in this repository's secrets.
+on:
+  workflow_dispatch:
+    inputs:
+      request:
+        description: Request number (made by the web page)
+        required: true
+      blob:
+        description: Id of the uploaded request in the data repository
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  summarise:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install
+        run: pip install -r backend/requirements.txt
+      - name: Read the bulletins
+        run: python backend/summarise.py
+        env:
+          REQUEST_ID: ${{ inputs.request }}
+          REQUEST_BLOB: ${{ inputs.blob }}
+          DATA_REPO: ${{ vars.DATA_REPO }}
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN }}
+          ALLOWED_EMAILS: ${{ secrets.ALLOWED_EMAILS }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

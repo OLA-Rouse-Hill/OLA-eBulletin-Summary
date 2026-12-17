@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OLA Online Bulletin</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1 data-i18n="appTitle">OLA Online Bulletin</h1>
+  <ol class="steps">
+    <li id="nav1" class="on" data-i18n="nav1">1 Read</li>
+    <li id="nav2" data-i18n="nav2">2 Check</li>
+    <li id="nav3" data-i18n="nav3">3 Publish</li>
+  </ol>
+  <div class="top-buttons">
+    <div id="signin" class="signin">
+      <div id="signin-button"></div>
+      <span id="signin-user" hidden></span>
+      <button type="button" id="signout-btn" data-i18n="signOut" hidden>Sign out</button>
+    </div>
+    <button type="button" id="settings-btn" data-i18n="settingsBtn">⚙ Settings</button>
+    <button type="button" id="ui-lang-btn" lang="zh-Hans">中文</button>
+  </div>
+</header>
+
+<main>
+  <!-- STEP 1 -->
+  <section id="step1" class="panel">
+    <h2 data-i18n="step1Title">1. Upload this week's bulletins</h2>
+    <div class="uploads">
+      <label class="file"><span class="flabel" data-i18n="fileEn">English bulletin (PDF)</span>
+        <input type="file" id="file-en" accept="application/pdf"></label>
+      <label class="file"><span class="flabel" data-i18n="fileZh">Chinese bulletin (PDF)</span>
+        <input type="file" id="file-zh" accept="application/pdf"></label>
+      <label class="file"><span class="flabel" data-i18n="fileEs">Spanish bulletin (PDF), optional</span>
+        <input type="file" id="file-es" accept="application/pdf"></label>
+    </div>
+    <details id="cover-panel" class="cover-panel" hidden>
+      <summary data-i18n="coverTitle">Cover private parts before sending (optional)</summary>
+      <p class="hint" data-i18n="coverHint"></p>
+      <div id="cover-pages"></div>
+      <button type="button" id="clear-covers" data-i18n="clearCovers">Remove all covers</button>
+    </details>
+    <div class="actions">
+      <button type="button" id="read-btn" class="primary" data-i18n="readBtn">Read and generate</button>
+      <label class="btn"><span data-i18n="openDraft">Open a saved draft</span>
+        <input type="file" id="open-file" accept=".json,application/json" hidden></label>
+    </div>
+    <p id="status" class="status" aria-live="polite"></p>
+  </section>
+
+  <!-- STEP 2 -->
+  <section id="step2" class="panel" hidden>
+    <div class="row">
+      <h2 data-i18n="step2Title">2. Check and edit</h2>
+      <button type="button" id="save-file" data-i18n="saveFile">Save draft to file</button>
+    </div>
+    <p class="hint" data-i18n="hint2">Saved automatically on this computer.</p>
+    <div class="langs-row">
+      <span data-i18n="bulletinLang">Bulletin language:</span>
+      <div id="lang-tabs" class="langs" role="tablist"></div>
+    </div>
+    <div id="toolbar" class="toolbar" role="toolbar" aria-label="Formatting">
+      <button type="button" data-cmd="bold" data-i18n-title="bold"><b>B</b></button>
+      <button type="button" data-cmd="italic" data-i18n-title="italic"><i>I</i></button>
+      <button type="button" data-cmd="underline" data-i18n-title="underline"><u>U</u></button>
+      <button type="button" data-cmd="insertUnorderedList" data-i18n="bullets">• List</button>
+      <button type="button" data-cmd="insertOrderedList" data-i18n="numbers">1. Numbered</button>
+      <button type="button" data-cmd="link" data-i18n="link">🔗 Link</button>
+      <button type="button" data-cmd="unlink" data-i18n="unlink">Remove link</button>
+      <button type="button" data-cmd="removeFormat" data-i18n="clearFormat">Clear formatting</button>
+    </div>
+    <div id="editor"></div>
+    <details id="left-out" class="leftout">
+      <summary data-i18n="leftOut">Left out of the online bulletin</summary>
+      <ul id="left-out-list"></ul>
+    </details>
+  </section>
+
+  <!-- STEP 3 -->
+  <section id="step3" class="panel" hidden>
+    <h2 data-i18n="step3Title">3. Publish to Wix</h2>
+    <p class="hint" data-i18n="step3Hint">This comes in a later step.</p>
+  </section>
+</main>
+
+<!-- SETTINGS -->
+<dialog id="settings">
+  <div class="dialog-head">
+    <h2 data-i18n="settingsTitle">Settings</h2>
+    <button type="button" id="settings-close" data-i18n="close">Close</button>
+  </div>
+
+  <h3 data-i18n="aiTitle">AI service</h3>
+  <select id="provider">
+    <option value="gemini" data-i18n="providerGemini">Google Gemini (free)</option>
+    <option value="claude" data-i18n="providerClaude">Claude (needs a paid key on GitHub)</option>
+  </select>
+
+  <h3 data-i18n="toolKeyTitle">Tool key</h3>
+  <p class="hint" data-i18n="toolKeyHint">Given to you once by the administrator.</p>
+  <input type="password" id="tool-key" class="wide" autocomplete="off" spellcheck="false" placeholder="github_pat_… github_pat_…">
+  <label class="inline"><input type="checkbox" id="remember-key"> <span data-i18n="rememberKey">Remember on this computer</span></label>
+
+  <h3 data-i18n="pagesTitle">Pages to read</h3>
+  <p class="hint" data-i18n="pagesHint">Only the first pages are read. Empty = all pages.</p>
+  <div class="pages">
+    <label><span data-i18n="pagesEn">English</span> <input type="number" min="1" id="pages-en"></label>
+    <label><span data-i18n="pagesZh">Chinese</span> <input type="number" min="1" id="pages-zh"></label>
+    <label><span data-i18n="pagesEs">Spanish</span> <input type="number" min="1" id="pages-es"></label>
+  </div>
+
+  <h3 data-i18n="glossaryTitle">Glossary</h3>
+  <p class="hint" data-i18n="glossaryHint">English = Chinese, one per line. The AI follows it.</p>
+  <textarea id="glossary" rows="14" spellcheck="false"></textarea>
+  <button type="button" id="glossary-reset" data-i18n="glossaryReset">Reset glossary</button>
+</dialog>
+
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script src="config.js"></script>
+<script src="prompt.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

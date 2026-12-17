@@ -1,0 +1,7 @@
+# Never put these on GitHub
+samples/
+mockup/
+*.pdf
+bulletin-*.json
+.env
+__pycache__/

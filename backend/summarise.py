@@ -1,0 +1,246 @@
+"""Runs on GitHub (workflow "Summarise bulletin").
+
+1. Fetch the request the web page uploaded to the data repository.
+2. Check the Google sign-in in it, and that the e-mail address is on the allowed list.
+3. Send the bulletins to the chosen AI (Gemini by default, free) and get the online bulletin back as JSON.
+4. Save the answer (or the reason it failed) as results/<request>.json in the data repository.
+
+Nothing from the bulletins or the signed-in person is printed: the logs of this repository are public.
+"""
+import base64
+import datetime
+import json
+import os
+import re
+import sys
+
+import requests
+from google.auth.transport import requests as google_requests
+from google.oauth2 import id_token
+
+GITHUB_API = "https://api.github.com"
+REQUEST_ID = os.environ.get("REQUEST_ID", "")
+REQUEST_BLOB = os.environ.get("REQUEST_BLOB", "")
+DATA_REPO = os.environ.get("DATA_REPO", "")
+DATA_TOKEN = os.environ.get("DATA_TOKEN", "")
+KEEP_DAYS = 14
+DEFAULT_GEMINI_MODELS = "gemini-3.8-flash,gemini-3.6-flash"
+
+
+class Stop(Exception):
+    """Ends the run with a result the web page understands."""
+
+    def __init__(self, error, detail=""):
+        super().__init__(error)
+        self.error = error
+        self.detail = detail
+
+
+# ---------- GitHub data repository ----------
+
+def github(method, path, **kwargs):
+    headers = {
+        "Authorization": f"Bearer {DATA_TOKEN}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    return requests.request(method, GITHUB_API + path, headers=headers, timeout=60, **kwargs)
+
+
+def fetch_request():
+    r = github("GET", f"/repos/{DATA_REPO}/git/blobs/{REQUEST_BLOB}")
+    if r.status_code != 200:
+        raise Stop("upload_missing", f"GitHub answered {r.status_code}")
+    try:
+        return json.loads(base64.b64decode(r.json()["content"]).decode("utf-8"))
+    except (ValueError, KeyError) as e:
+        raise Stop("bad_request", type(e).__name__)
+
+
+def save_result(result):
+    body = json.dumps(result, ensure_ascii=False).encode("utf-8")
+    r = github("PUT", f"/repos/{DATA_REPO}/contents/results/{REQUEST_ID}.json", json={
+        "message": f"Result {REQUEST_ID}",
+        "content": base64.b64encode(body).decode("ascii"),
+    })
+    if r.status_code not in (200, 201):
+        print(f"Could not save the result: GitHub answered {r.status_code}")
+        sys.exit(1)
+
+
+def delete_old_results():
+    r = github("GET", f"/repos/{DATA_REPO}/contents/results")
+    if r.status_code != 200:
+        return
+    now = datetime.datetime.now(datetime.timezone.utc)
+    cutoff = (now - datetime.timedelta(days=KEEP_DAYS)).strftime("%Y%m%d")
+    for f in r.json():
+        m = re.match(r"(\d{8})-", f.get("name", ""))
+        if m and m.group(1) < cutoff:
+            github("DELETE", f"/repos/{DATA_REPO}/contents/{f['path']}",
+                   json={"message": f"Remove old result {f['name']}", "sha": f["sha"]})
+
+
+# ---------- who is asking ----------
+
+def check_sign_in(req):
+    client_id = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
+    allowed = {e.strip().lower() for e in re.split(r"[\s,;]+", os.environ.get("ALLOWED_EMAILS", "")) if e.strip()}
+    if not client_id or not allowed:
+        raise Stop("not_set_up", "GOOGLE_CLIENT_ID or ALLOWED_EMAILS is missing")
+    try:
+        info = id_token.verify_oauth2_token(req.get("google_token", ""), google_requests.Request(), client_id,
+                                            clock_skew_in_seconds=60)
+    except ValueError as e:
+        raise Stop("sign_in_expired" if "expired" in str(e).lower() else "sign_in_invalid")
+    email = (info.get("email") or "").lower()
+    if not info.get("email_verified") or email not in allowed:
+        raise Stop("not_allowed")
+
+
+# ---------- the AI services ----------
+
+def gemini(req):
+    key = os.environ.get("GEMINI_API_KEY", "")
+    if not key:
+        raise Stop("no_key", "gemini")
+    from google import genai
+    from google.genai import errors, types
+
+    contents = []
+    for p in req["parts"]:
+        if p["type"] == "text":
+            contents.append(types.Part.from_text(text=p["text"]))
+        elif p["type"] == "pdf":
+            contents.append(types.Part.from_bytes(data=base64.b64decode(p["data"]), mime_type="application/pdf"))
+        elif p["type"] == "image":
+            contents.append(types.Part.from_bytes(data=base64.b64decode(p["data"]), mime_type=p.get("mime", "image/jpeg")))
+
+    client = genai.Client(api_key=key)
+    models = [m.strip() for m in (os.environ.get("GEMINI_MODEL") or DEFAULT_GEMINI_MODELS).split(",") if m.strip()]
+    last = None
+    for model in models:
+        for thinking in (True, False):
+            config = types.GenerateContentConfig(
+                system_instruction=req["system"],
+                response_mime_type="application/json",
+                response_json_schema=req["schema"],
+                max_output_tokens=65536,
+                thinking_config=types.ThinkingConfig(thinking_level="HIGH") if thinking else None,
+            )
+            try:
+                print(f"Asking {model}…")
+                resp = client.models.generate_content(model=model, contents=contents, config=config)
+            except errors.ClientError as e:
+                last = e
+                if e.code == 400 and thinking:
+                    continue  # this model may not take the thinking setting: try once without it
+                if e.code in (403, 404, 429):
+                    break  # not available or daily limit reached: try the next model
+                raise Stop("ai_error", f"Gemini {e.code}")
+            except errors.ServerError as e:
+                last = e
+                break
+            cand = (resp.candidates or [None])[0]
+            reason = getattr(getattr(cand, "finish_reason", None), "name", "")
+            if reason == "MAX_TOKENS":
+                raise Stop("too_long")
+            if reason in ("SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "RECITATION"):
+                raise Stop("refused", reason)
+            usage = resp.usage_metadata
+            return resp.text, model, {
+                "input": getattr(usage, "prompt_token_count", 0) or 0,
+                "output": getattr(usage, "candidates_token_count", 0) or 0,
+            }
+    code = getattr(last, "code", 0)
+    raise Stop("quota" if code == 429 else "ai_error", f"Gemini {code or type(last).__name__}")
+
+
+def claude(req):
+    key = os.environ.get("ANTHROPIC_API_KEY", "")
+    if not key:
+        raise Stop("no_key", "claude")
+    import anthropic
+
+    blocks = []
+    for p in req["parts"]:
+        if p["type"] == "text":
+            blocks.append({"type": "text", "text": p["text"]})
+        elif p["type"] == "pdf":
+            blocks.append({"type": "document",
+                           "source": {"type": "base64", "media_type": "application/pdf", "data": p["data"]}})
+        elif p["type"] == "image":
+            blocks.append({"type": "image",
+                           "source": {"type": "base64", "media_type": p.get("mime", "image/jpeg"), "data": p["data"]}})
+    client = anthropic.Anthropic(api_key=key)
+    try:
+        print("Asking Claude…")
+        with client.beta.messages.stream(
+            model="claude-opus-5-5",
+            max_tokens=64000,
+            betas=["server-side-fallback-2026-07-01"],
+            fallbacks="default",  # if this model declines, the API tries another one
+            thinking={"type": "adaptive"},
+            output_config={"effort": "high", "format": {"type": "json_schema", "schema": req["schema"]}},
+            system=req["system"],
+            messages=[{"role": "user", "content": blocks}],
+        ) as stream:
+            msg = stream.get_final_message()
+    except anthropic.AuthenticationError:
+        raise Stop("ai_error", "Claude key not accepted")
+    except anthropic.RateLimitError:
+        raise Stop("quota")
+    except anthropic.APIStatusError as e:
+        raise Stop("ai_error", f"Claude {e.status_code}")
+    except anthropic.APIConnectionError:
+        raise Stop("ai_error", "Claude connection")
+    if msg.stop_reason == "refusal":
+        raise Stop("refused")
+    if msg.stop_reason == "max_tokens":
+        raise Stop("too_long")
+    text = "".join(b.text for b in msg.content if b.type == "text")
+    return text, msg.model, {"input": msg.usage.input_tokens, "output": msg.usage.output_tokens}
+
+
+PROVIDERS = {"gemini": gemini, "claude": claude}
+
+
+# ---------- main ----------
+
+def main():
+    if not re.fullmatch(r"\d{8}-\d{6}-[a-z0-9]{4,12}", REQUEST_ID) or not re.fullmatch(r"[0-9a-f]{40}", REQUEST_BLOB):
+        print("Bad request number or upload id.")
+        sys.exit(1)
+    if not DATA_REPO or not DATA_TOKEN:
+        print("DATA_REPO or DATA_TOKEN is not set up.")
+        sys.exit(1)
+
+    result = {"id": REQUEST_ID, "ok": False}
+    try:
+        req = fetch_request()
+        check_sign_in(req)
+        print("Sign-in accepted.")
+        provider = req.get("provider", "gemini")
+        if provider not in PROVIDERS:
+            raise Stop("bad_request", "unknown AI service")
+        text, model, usage = PROVIDERS[provider](req)
+        try:
+            data = json.loads(text)
+        except ValueError:
+            raise Stop("bad_answer")
+        if not isinstance(data, dict) or not isinstance(data.get("items"), list):
+            raise Stop("bad_answer")
+        result.update(ok=True, provider=provider, model=model, usage=usage, data=data)
+        print(f"Done: {len(data['items'])} notices.")
+    except Stop as s:
+        result.update(error=s.error, detail=s.detail)
+        print(f"Stopped: {s.error} {s.detail}".strip())
+    except Exception as e:  # noqa: BLE001 - always leave a result for the page
+        result.update(error="ai_error", detail=type(e).__name__)
+        print(f"Unexpected problem: {type(e).__name__}")
+    save_result(result)
+    delete_old_results()
+
+
+if __name__ == "__main__":
+    main()

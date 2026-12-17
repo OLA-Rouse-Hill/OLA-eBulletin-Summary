@@ -1,0 +1,4 @@
+requests>=2.32
+google-auth>=2.40
+google-genai>=3.11
+anthropic>=2.22

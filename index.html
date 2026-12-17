@@ -4,11 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OLA Online Bulletin</title>
-<link rel="stylesheet" href="style.css?v=0.2">
+<link rel="icon" id="favicon" href="assets/logo-black.png">
+<link rel="stylesheet" href="style.css?v=0.3">
+<script src="season.js?v=0.3"></script>
+<script>
+  // choose the colours before the page is drawn, so it never flashes in the wrong colour
+  (function () {
+    var saved = localStorage.getItem('ola-bulletin-theme');
+    var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    document.documentElement.dataset.season = liturgicalColour(new Date()).colour;
+  })();
+</script>
 </head>
 <body>
 <header class="top">
-  <h1 data-i18n="appTitle">OLA Online Bulletin</h1>
+  <div class="brand">
+    <img id="logo" src="assets/logo-black.png" alt="">
+    <h1 data-i18n="appTitle">OLA Online Bulletin</h1>
+  </div>
   <ol class="steps">
     <li id="nav1" class="on" data-i18n="nav1">1 Read</li>
     <li id="nav2" data-i18n="nav2">2 Check</li>
@@ -21,6 +35,7 @@
       <button type="button" id="signout-btn" data-i18n="signOut" hidden>Sign out</button>
     </div>
     <button type="button" id="settings-btn" data-i18n="settingsBtn">⚙ Settings</button>
+    <button type="button" id="theme-btn"></button>
     <button type="button" id="ui-lang-btn" lang="zh-Hans">中文</button>
   </div>
 </header>
@@ -62,15 +77,25 @@
       <span data-i18n="bulletinLang">Bulletin language:</span>
       <div id="lang-tabs" class="langs" role="tablist"></div>
     </div>
-    <div id="toolbar" class="toolbar" role="toolbar" aria-label="Formatting">
+    <div id="toolbar" class="toolbar" role="toolbar" aria-label="Formatting" hidden>
       <button type="button" data-cmd="bold" data-i18n-title="bold"><b>B</b></button>
       <button type="button" data-cmd="italic" data-i18n-title="italic"><i>I</i></button>
       <button type="button" data-cmd="underline" data-i18n-title="underline"><u>U</u></button>
+      <span class="sep"></span>
+      <span class="colour-btn">
+        <button type="button" data-palette="fore" data-i18n-title="textColour"><b>A</b><span class="bar" style="background:#7a2e3a"></span></button>
+        <div class="palette" id="palette-fore" hidden></div>
+      </span>
+      <span class="colour-btn">
+        <button type="button" data-palette="back" data-i18n-title="highlight">🖍</button>
+        <div class="palette" id="palette-back" hidden></div>
+      </span>
+      <span class="sep"></span>
       <button type="button" data-cmd="insertUnorderedList" data-i18n="bullets">• List</button>
       <button type="button" data-cmd="insertOrderedList" data-i18n="numbers">1. Numbered</button>
       <button type="button" data-cmd="link" data-i18n="link">🔗 Link</button>
-      <button type="button" data-cmd="unlink" data-i18n="unlink">Remove link</button>
-      <button type="button" data-cmd="removeFormat" data-i18n="clearFormat">Clear formatting</button>
+      <button type="button" data-cmd="unlink" data-i18n="unlink">Remove Link</button>
+      <button type="button" data-cmd="removeFormat" data-i18n="clearFormat">Clear Formatting</button>
     </div>
     <div id="editor"></div>
     <details id="left-out" class="leftout">
@@ -119,8 +144,8 @@
 </dialog>
 
 <script src="https://accounts.google.com/gsi/client" async></script>
-<script src="config.js?v=0.2"></script>
-<script src="prompt.js?v=0.2"></script>
-<script src="app.js?v=0.2"></script>
+<script src="config.js?v=0.3"></script>
+<script src="prompt.js?v=0.3"></script>
+<script src="app.js?v=0.3"></script>
 </body>
 </html>

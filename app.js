@@ -24,25 +24,30 @@ const LANG_NAME = { en: 'English', zh: '中文', es: 'Español' };
 const UI = {
   en: {
     appTitle: 'OLA Online Bulletin', nav1: '1 Read', nav2: '2 Check', nav3: '3 Publish',
-    settingsBtn: '⚙ Settings', step1Title: "1. Upload this week's bulletins",
-    fileEn: 'English bulletin (PDF)', fileZh: 'Chinese bulletin (PDF)', fileEs: 'Spanish bulletin (PDF), optional',
-    readBtn: 'Read and generate', openDraft: 'Open a saved draft',
-    step2Title: '2. Check and edit', saveFile: 'Save draft to file',
+    settingsBtn: '⚙ Settings', step1Title: "1. Upload This Week's Bulletins",
+    fileEn: 'English Bulletin (PDF)', fileZh: 'Chinese Bulletin (PDF)', fileEs: 'Spanish Bulletin (PDF), Optional',
+    readBtn: 'Read and Generate', openDraft: 'Open a Saved Draft',
+    step2Title: '2. Check and Edit', saveFile: 'Save Draft to File',
     hint2: 'Saved automatically on this computer. Drag ⠿ to change the order: it changes every language.',
-    bulletinLang: 'Bulletin language:',
+    bulletinLang: 'Bulletin Language:',
     bold: 'Bold', italic: 'Italic', underline: 'Underline', bullets: '• List', numbers: '1. Numbered',
-    link: '🔗 Link', unlink: 'Remove link', clearFormat: 'Clear formatting',
-    leftOut: 'Left out of the online bulletin',
+    link: '🔗 Link', unlink: 'Remove Link', clearFormat: 'Clear Formatting',
+    textColour: 'Text Colour', highlight: 'Highlight Colour', noColour: 'No Colour',
+    themeDark: '☾ Dark', themeLight: '☀ Light', themeTitle: 'Switch between light and dark',
+    seasonTitle: (c, s) => `Liturgical colour today: ${c} (${s})`,
+    colourNames: { gold: 'White (gold)', green: 'Green', maroon: 'Red (maroon)', violet: 'Violet', rose: 'Rose' },
+    seasonNames: { advent: 'Advent', christmas: 'Christmas Time', lent: 'Lent', holyWeek: 'Holy Week', easter: 'Easter Time', ordinary: 'Ordinary Time' },
+    leftOut: 'Left Out of the Online Bulletin',
     step3Title: '3. Publish to Wix', step3Hint: 'This comes in a later step.',
-    settingsTitle: 'Settings', close: 'Close', aiTitle: 'AI service',
-    providerGemini: 'Google Gemini (free)', providerClaude: 'Claude (needs a paid key on GitHub)',
-    toolKeyTitle: 'Tool key', toolKeyHint: 'Given to you once by the administrator. Paste all of it.',
-    signOut: 'Sign out', signInNotSetUp: 'Google sign-in is not set up yet (SETUP.md, step 4)',
-    rememberKey: 'Remember on this computer', pagesTitle: 'Pages to read',
+    settingsTitle: 'Settings', close: 'Close', aiTitle: 'AI Service',
+    providerGemini: 'Google Gemini (Free)', providerClaude: 'Claude (Needs a Paid Key on GitHub)',
+    toolKeyTitle: 'Tool Key', toolKeyHint: 'Given to you once by the administrator. Paste all of it.',
+    signOut: 'Sign Out', signInNotSetUp: 'Google sign-in is not set up yet (SETUP.md, step 4)',
+    rememberKey: 'Remember on This Computer', pagesTitle: 'Pages to Read',
     pagesHint: 'Only the first pages of each bulletin are read. Empty = all pages.',
     pagesEn: 'English', pagesZh: 'Chinese', pagesEs: 'Spanish',
     glossaryTitle: 'Glossary', glossaryHint: 'English = Chinese, one per line. The AI follows it.',
-    glossaryReset: 'Reset glossary', glossaryResetConfirm: 'Reset the glossary to the original list?',
+    glossaryReset: 'Reset Glossary', glossaryResetConfirm: 'Reset the glossary to the original list?',
     noFile: 'Please choose at least one bulletin PDF first.',
     noKey: 'Please paste the tool key under ⚙ Settings.',
     notSignedIn: 'Please sign in with Google first (top right).',
@@ -72,26 +77,26 @@ const UI = {
     errPdf: 'This PDF could not be opened.',
     draftOpened: 'Draft opened.', notDraft: 'This file is not a bulletin draft.',
     restored: 'Your last draft is shown below.',
-    dayNamePh: 'e.g. Third Sunday of Advent', bulletinDate: 'Bulletin date',
-    includeLetter: "Include the parish priest's letter this week",
-    titlePh: 'Title', whenPh: 'Date and time', authorPh: 'Author',
-    sortByDate: 'Sort by date', addBox: '＋ Add a box',
+    dayNamePh: 'e.g. Third Sunday of Advent', bulletinDate: 'Bulletin Date',
+    includeLetter: "Include the Parish Priest's Letter This Week",
+    titlePh: 'Title', whenPh: 'Date and Time', authorPh: 'Author',
+    sortByDate: 'Sort by Date', addBox: '＋ Add a Box',
     regularHint: 'This part stays the same each week: changes are kept for next week too.',
-    dragTitle: 'Drag to move', sortDateTitle: 'Date used for sorting',
-    translatedFrom: (src) => `translated from ${({ en: 'English', zh: 'Chinese', es: 'Spanish' })[src] || src}`,
-    moveUp: 'Move up', moveDown: 'Move down', del: 'Delete',
+    dragTitle: 'Drag to Move', sortDateTitle: 'Date Used for Sorting',
+    translatedFrom: (src) => `Translated from ${({ en: 'English', zh: 'Chinese', es: 'Spanish' })[src] || src}`,
+    moveUp: 'Move Up', moveDown: 'Move Down', del: 'Delete',
     deleteConfirm: 'Delete this box in every language?',
     pleaseCheck: 'Please check: ', checked: '✓ Checked',
-    qrPrint: 'In print this was a QR code: ', addQrLink: '🔗 Add its link',
+    qrPrint: 'In print this was a QR code: ', addQrLink: '🔗 Add Its Link',
     linkAdded: (qr) => `✓ Link added (printed QR code: ${qr})`,
     pasteUrl: 'Paste the web address (https://…)', urlOrEmail: 'Web address or e-mail',
     clickTextFirst: 'First click in the text you want to format.',
-    coverTitle: 'Cover private parts before sending (optional)',
+    coverTitle: 'Cover Private Parts Before Sending (Optional)',
     coverHint: 'Drag across a page to cover a part, for example the prayer list with names. ' +
       'Covered parts never leave this computer. The covers are kept for next week: check they are still in the right place.',
-    clearCovers: 'Remove all covers', clearCoversConfirm: 'Remove all covers from every bulletin?',
-    bulletinOf: (l) => ({ en: 'English bulletin', zh: 'Chinese bulletin', es: 'Spanish bulletin' })[l],
-    pageN: (n) => `Page ${n}`, covered: 'Covered', removeCover: 'Remove this cover', loadingPages: 'Loading pages…',
+    clearCovers: 'Remove All Covers', clearCoversConfirm: 'Remove all covers from every bulletin?',
+    bulletinOf: (l) => ({ en: 'English Bulletin', zh: 'Chinese Bulletin', es: 'Spanish Bulletin' })[l],
+    pageN: (n) => `Page ${n}`, covered: 'Covered', removeCover: 'Remove This Cover', loadingPages: 'Loading pages…',
   },
   zh: {
     appTitle: '天使之母堂 网上简讯', nav1: '1 读取', nav2: '2 检查', nav3: '3 发布',
@@ -103,6 +108,11 @@ const UI = {
     bulletinLang: '简讯语言：',
     bold: '粗体', italic: '斜体', underline: '底线', bullets: '• 列表', numbers: '1. 编号',
     link: '🔗 链接', unlink: '取消链接', clearFormat: '清除格式',
+    textColour: '文字颜色', highlight: '底色', noColour: '无颜色',
+    themeDark: '☾ 深色', themeLight: '☀ 浅色', themeTitle: '切换浅色或深色',
+    seasonTitle: (c, s) => `今天的礼仪颜色：${c}（${s}）`,
+    colourNames: { gold: '白色（金色）', green: '绿色', maroon: '红色（酒红）', violet: '紫色', rose: '玫瑰色' },
+    seasonNames: { advent: '将临期', christmas: '圣诞期', lent: '四旬期', holyWeek: '圣周', easter: '复活期', ordinary: '常年期' },
     leftOut: '没有放入网上简讯的内容',
     step3Title: '3. 发布到 Wix', step3Hint: '下一步才建立。',
     settingsTitle: '设置', close: '关闭', aiTitle: 'AI 服务',
@@ -189,6 +199,52 @@ function t(key, ...args) {
   return typeof v === 'function' ? v(...args) : v;
 }
 
+// ---------- colours: liturgical season and light/dark ----------
+// (index.html already set data-theme and data-season before the page was drawn)
+
+const STORE_THEME = 'ola-bulletin-theme';
+const FAVICON_COLOUR = { gold: '#6b5224', green: '#22473a', maroon: '#57212b', violet: '#38294c', rose: '#6f3d48' };
+
+function applyTheme() {
+  const root = document.documentElement;
+  const dark = root.dataset.theme === 'dark';
+  $('logo').src = dark ? 'assets/logo-white.png' : 'assets/logo-black.png';
+  const btn = $('theme-btn');
+  btn.textContent = dark ? t('themeLight') : t('themeDark');
+  btn.title = t('themeTitle');
+  const today = liturgicalColour(new Date());
+  $('logo').title = t('seasonTitle', t('colourNames')[today.colour], t('seasonNames')[today.season]);
+  drawFavicon(FAVICON_COLOUR[root.dataset.season] || FAVICON_COLOUR.green);
+}
+
+// The white logo on a rounded square in the season's colour.
+function drawFavicon(colour) {
+  const img = new Image();
+  img.onload = () => {
+    try {
+      const c = document.createElement('canvas');
+      c.width = c.height = 64;
+      const g = c.getContext('2d');
+      g.fillStyle = colour;
+      g.beginPath();
+      g.roundRect(0, 0, 64, 64, 14);
+      g.fill();
+      g.drawImage(img, 5, 5, 54, 54);
+      $('favicon').href = c.toDataURL('image/png');
+    } catch (e) { /* page opened as a file on this computer: keep the plain logo */ }
+  };
+  img.src = 'assets/logo-white.png';
+}
+
+function setupTheme() {
+  $('theme-btn').addEventListener('click', () => {
+    const root = document.documentElement;
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(STORE_THEME, root.dataset.theme);
+    applyTheme();
+  });
+}
+
 function applyUiLang() {
   document.documentElement.lang = uiLang === 'zh' ? 'zh-Hans' : 'en';
   document.title = t('appTitle');
@@ -199,6 +255,7 @@ function applyUiLang() {
   b.lang = uiLang === 'en' ? 'zh-Hans' : 'en';
   if (lastStatus) setStatus(lastStatus.key, lastStatus.args, lastStatus.kind, lastStatus.extra, lastStatus.link);
   renderSignIn();
+  applyTheme();
   if (state) { renderTabs(); renderEditor(); }
   document.querySelectorAll('.cover-stage').forEach(showCoverRects);
   document.querySelectorAll('.cover-stage').forEach(s => {
@@ -249,7 +306,22 @@ function safeUrl(raw) {
   return null;
 }
 
-// Keep only simple formatting: paragraphs, bold, italic, underline, lists, links.
+// Colours used by "No Colour" to mark text whose colour is to be removed.
+const SENTINEL = { fore: '#010203', back: '#010204' };
+const SENTINEL_RGB = ['rgb(1, 2, 3)', 'rgb(1, 2, 4)'];
+
+// A colour worth keeping (a real colour; not plain black text, white, or see-through).
+function okColour(value, isText) {
+  const v = (value || '').trim().toLowerCase();
+  if (!v || SENTINEL_RGB.includes(v) || v === SENTINEL.fore || v === SENTINEL.back) return '';
+  if (!/^(#[0-9a-f]{3,8}|rgba?\([0-9.,\s%]+\))$/.test(v)) return '';
+  if (/^rgba\(.*,\s*0(\.0+)?\)$/.test(v)) return '';
+  if (isText && /^(#000|#000000|rgb\(0, 0, 0\))$/.test(v)) return '';
+  if (/^(#fff|#ffffff|rgb\(255, 255, 255\))$/.test(v)) return '';
+  return v;
+}
+
+// Keep only simple formatting: paragraphs, bold, italic, underline, colours, lists, links.
 const KEEP = { P: 'P', DIV: 'P', BR: 'BR', STRONG: 'STRONG', B: 'STRONG', EM: 'EM', I: 'EM', U: 'U',
                UL: 'UL', OL: 'OL', LI: 'LI', A: 'A' };
 function cleanHtml(html) {
@@ -260,6 +332,26 @@ function cleanHtml(html) {
       if (n.nodeType === Node.TEXT_NODE) { dst.append(n.nodeValue); continue; }
       if (n.nodeType !== Node.ELEMENT_NODE) continue;
       if (['SCRIPT', 'STYLE', 'TEMPLATE', 'HEAD', 'TITLE', 'META'].includes(n.tagName)) continue;
+      if (n.tagName === 'SPAN' || n.tagName === 'FONT') {
+        // styled text (from the colour buttons, or pasted from Word or a web page)
+        const st = n.style;
+        const colour = okColour(n.tagName === 'FONT' ? n.getAttribute('color') : st.color, true);
+        const back = okColour(st.backgroundColor, false);
+        let target = dst;
+        const wrap = (tagName) => { const e = document.createElement(tagName); target.append(e); target = e; };
+        if (/bold|[6-9]00/.test(st.fontWeight)) wrap('STRONG');
+        if (st.fontStyle === 'italic') wrap('EM');
+        if (/underline/.test(st.textDecoration || st.textDecorationLine || '')) wrap('U');
+        if (colour || back) {
+          const span = document.createElement('span');
+          if (colour) span.style.color = colour;
+          if (back) span.style.backgroundColor = back;
+          target.append(span);
+          target = span;
+        }
+        walk(n, target);
+        continue;
+      }
       const tag = KEEP[n.tagName];
       if (!tag) { walk(n, dst); continue; }
       if (tag === 'A') {
@@ -279,6 +371,30 @@ function cleanHtml(html) {
   walk(doc.body, out);
   out.querySelectorAll('p').forEach(p => { if (!p.textContent.trim() && !p.querySelector('br,a')) p.remove(); });
   return out.innerHTML.trim();
+}
+
+// English titles in title case: "Decree Establishing the Parochial District of Box Hill and Gables".
+// Only words written all in small letters are changed, so names like OLA, Y-Factor or iPad stay as they are.
+const SMALL_WORDS = new Set('a an and as at but by for from in into nor of on or per the to via vs with'.split(' '));
+function titleCase(text) {
+  const parts = String(text || '').split(/(\s+)/);
+  const total = parts.filter(w => w.trim()).length;
+  let n = 0;
+  let prev = '';
+  return parts.map(w => {
+    if (!w.trim()) return w;
+    n++;
+    const startsPhrase = n === 1 || n === total || /[:—–-]$/.test(prev); // first, last, or after a colon or dash
+    prev = w;
+    if (/^(am|pm|a\.m\.|p\.m\.)[,.;:)]*$/.test(w)) return w; // times: 7 am
+    // each part of a joined word ("gables–box", "e-mail") is treated on its own
+    return w.split(/([–—\/-])/).map((seg, i) => {
+      const m = seg.match(/^([^\p{L}]*)(\p{Ll}[\p{Ll}'’.]*)([^\p{L}]*)$/u);
+      if (!m) return seg;
+      if (i === 0 && !startsPhrase && SMALL_WORDS.has(m[2])) return seg;
+      return m[1] + m[2].charAt(0).toUpperCase() + m[2].slice(1) + m[3];
+    }).join('');
+  }).join('');
 }
 
 function escapeHtml(s) {
@@ -500,16 +616,17 @@ function draftFromAI(data, langs) {
     regular: loadRegular(),
   };
   langs.forEach(l => {
-    d.dayName[l] = (data.day_name && data.day_name[l] && data.day_name[l].text) || '';
+    const tc = l === 'en' ? titleCase : (x) => x; // English titles in title case
+    d.dayName[l] = tc((data.day_name && data.day_name[l] && data.day_name[l].text) || '');
     const L = (data.letter && data.letter[l]) || {};
-    d.letter[l] = { title: L.title || '', author: L.author || '', body: cleanHtml(L.body) };
+    d.letter[l] = { title: tc(L.title || ''), author: L.author || '', body: cleanHtml(L.body) };
   });
   for (const it of data.items || []) {
     const item = { id: uid(), date: it.date || '', source: it.source || '', qr: it.qr || '', qrDone: false,
                    check: it.check || '' };
     langs.forEach(l => {
       const x = (it.text && it.text[l]) || {};
-      item[l] = { title: x.title || '', when: x.when || '', body: cleanHtml(x.body) };
+      item[l] = { title: l === 'en' ? titleCase(x.title || '') : (x.title || ''), when: x.when || '', body: cleanHtml(x.body) };
     });
     d.items.push(item);
   }
@@ -781,7 +898,7 @@ function plainField(obj, key, cls, placeholder) {
 function richField(obj, key, onChange) {
   const div = el('div', { class: 'rich', contenteditable: 'true', lang: view === 'zh' ? 'zh-Hans' : view });
   div.innerHTML = cleanHtml(obj[key]);
-  div.addEventListener('focus', () => { lastRich = div; });
+  div.addEventListener('focus', () => { lastRich = div; showToolbarAt(div); });
   div.addEventListener('input', () => { obj[key] = div.innerHTML; save(); if (onChange) onChange(); });
   div.addEventListener('blur', () => { obj[key] = cleanHtml(div.innerHTML); save(); if (onChange) onChange(); });
   div.addEventListener('paste', (e) => {
@@ -797,6 +914,8 @@ function richField(obj, key, onChange) {
 
 function renderEditor() {
   const ed = $('editor');
+  parkToolbar();
+  lastRich = null;
   ed.replaceChildren();
   const T = TEXT[view];
 
@@ -956,30 +1075,93 @@ function renderLeftOut() {
 }
 
 // ---------- formatting toolbar ----------
+// The bar is moved to sit just above the text box being edited.
+
+const TEXT_COLOURS = ['#7a2e3a', '#b3261e', '#a0522d', '#8a6a2f', '#2f5d4c', '#2c4a6e', '#4a3762', '#6b6b6b'];
+const BACK_COLOURS = ['#f6e7b8', '#fbe0c4', '#f6dde2', '#e6def0', '#dce8f5', '#dcebdc', '#eeeeee', '#fff6cc'];
+let toolbar = null;
+
+function parkToolbar() {
+  closePalettes();
+  $('editor').before(toolbar);
+  toolbar.hidden = true;
+}
+
+function showToolbarAt(field) {
+  if (toolbar.nextElementSibling !== field) { closePalettes(); field.before(toolbar); }
+  toolbar.hidden = false;
+}
+
+function closePalettes() {
+  document.querySelectorAll('.palette').forEach(p => { p.hidden = true; });
+}
+
+function buildPalettes() {
+  for (const [kind, colours] of [['fore', TEXT_COLOURS], ['back', BACK_COLOURS]]) {
+    const pal = $('palette-' + kind);
+    colours.forEach(c => pal.append(el('button', { type: 'button', class: 'swatch', 'data-colour': c, title: c,
+                                                   style: `background:${c}` })));
+    pal.append(el('button', { type: 'button', class: 'none', 'data-colour': '', 'data-i18n': 'noColour', text: t('noColour') }));
+  }
+}
+
+// Text colour ('fore') or background colour ('back'); no colour = remove it.
+function applyColour(kind, colour) {
+  document.execCommand('styleWithCSS', false, true);
+  document.execCommand(kind === 'fore' ? 'foreColor' : 'hiliteColor', false, colour || SENTINEL[kind]);
+  document.execCommand('styleWithCSS', false, false);
+  if (!colour) {
+    const mark = kind === 'fore' ? SENTINEL_RGB[0] : SENTINEL_RGB[1];
+    lastRich.querySelectorAll('[style], font[color]').forEach(n => {
+      if (kind === 'fore' && (n.style.color === mark || n.getAttribute('color') === SENTINEL.fore)) {
+        n.style.color = '';
+        n.removeAttribute('color');
+      }
+      if (kind === 'back' && n.style.backgroundColor === mark) n.style.backgroundColor = '';
+      if (n.getAttribute('style') !== null && !n.getAttribute('style').trim()) n.removeAttribute('style');
+    });
+  }
+}
 
 function setupToolbar() {
-  const bar = $('toolbar');
-  bar.addEventListener('mousedown', (e) => { if (e.target.closest('button')) e.preventDefault(); });
-  bar.addEventListener('click', (e) => {
+  toolbar = $('toolbar');
+  buildPalettes();
+  // keep the cursor and the selected text in the box while clicking the buttons
+  toolbar.addEventListener('mousedown', (e) => { if (e.target.closest('button')) e.preventDefault(); });
+  toolbar.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
+    if (b.dataset.palette) {
+      const pal = $('palette-' + b.dataset.palette);
+      const wasOpen = !pal.hidden;
+      closePalettes();
+      pal.hidden = wasOpen;
+      return;
+    }
     if (!lastRich || !document.body.contains(lastRich)) { alert(t('clickTextFirst')); return; }
     lastRich.focus();
-    const cmd = b.dataset.cmd;
-    if (cmd === 'link') {
+    if (b.dataset.colour !== undefined) {
+      applyColour(b.closest('.palette').id === 'palette-fore' ? 'fore' : 'back', b.dataset.colour);
+      closePalettes();
+    } else if (b.dataset.cmd === 'link') {
       const sel = window.getSelection();
+      const range = sel && sel.rangeCount ? sel.getRangeAt(0).cloneRange() : null;
       const url = safeUrl(prompt(t('urlOrEmail'), 'https://'));
       if (!url) return;
-      if (sel && !sel.isCollapsed) document.execCommand('createLink', false, url);
+      lastRich.focus();
+      if (range) { sel.removeAllRanges(); sel.addRange(range); }
+      if (range && !range.collapsed) document.execCommand('createLink', false, url);
       else document.execCommand('insertHTML', false, `<a href="${escapeHtml(url)}">${escapeHtml(url.replace(/^mailto:/, ''))}</a>`);
     } else {
-      document.execCommand(cmd, false, null);
+      document.execCommand(b.dataset.cmd, false, null);
     }
     const { obj, key, onChange } = lastRich._bind;
     obj[key] = lastRich.innerHTML;
     save();
     if (onChange) onChange();
   });
+  // a click anywhere else closes an open colour list
+  document.addEventListener('mousedown', (e) => { if (!e.target.closest('.colour-btn')) closePalettes(); });
 }
 
 // ---------- draft files ----------
@@ -1064,6 +1246,7 @@ function init() {
     localStorage.setItem(STORE_UI, uiLang);
     applyUiLang();
   });
+  setupTheme();
   setupSettings();
   setupSignIn();
   ALL_LANGS.forEach(l => $('file-' + l).addEventListener('change', renderCoverPages));

@@ -28,7 +28,7 @@ Write, in every requested language:
    - Several Mass times for one feast (e.g. Christmas, New Year) form one item.
    - Regular activities of one group or community (e.g. the Chinese community's children's liturgy and catechumen class) may form one item without a date.
    - Changes to the usual schedule (Masses cancelled or moved, Adoration paused, office closed) ARE items.
-   - Title: short. "when": the date(s) and time(s) as a reader needs them; empty if it does not apply.
+   - Title: short. English titles in title case, e.g. "Decree Establishing the Parochial District of Box Hill and Gables". "when": the date(s) and time(s) as a reader needs them; empty if it does not apply.
    - Body: short, plain sentences, in practice 20 to 80 words: what, where, who it is for, cost, how to register or whom to contact, deadline. Use a bullet list when there are several dates or times. Copy dates, times, places, prices, e-mail addresses and phone numbers exactly. Never add facts that are not in the bulletins.
    - date: YYYY-MM-DD of the first date that matters to the reader (the event, or a registration deadline if it comes first); empty string for ongoing notices.
    - source: which bulletin the item came from ("several" if more than one).

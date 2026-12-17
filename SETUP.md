@@ -5,7 +5,7 @@ Keep a private note of the keys you create, and never send them by e-mail or put
 
 What you will have at the end:
 
-- **The tool's page** at `https://vince-tky.github.io/OLA-Bulletin-Summary/`
+- **The tool's page** at `https://ola-rouse-hill.github.io/OLA-eBulletin-Summary/`
 - **Sign in with Google**: only the Gmail addresses you list can use it
 - **Gemini (free)** reads the bulletins, running on GitHub where the keys are kept safe
 
@@ -22,14 +22,14 @@ which is why the tool lets you cover the prayer list with names before anything 
 
 ## Step 2: Create the two GitHub projects
 
-On **github.com** (signed in as Vince-TKY):
+On **github.com**, in the parish organisation **OLA-Rouse-Hill**:
 
 1. **Create the program project.** Click **+** (top right) and choose **New repository**.
-   - Name: `OLA-Bulletin-Summary`
+   - Name: `OLA-eBulletin-Summary`
    - Choose **Public**. It contains no keys or private information, and public projects can have a free website.
    - Don't add a README. Click **Create repository**.
 2. **Create the uploads project.** Click **+** and choose **New repository** again.
-   - Name: `OLA-Bulletin-Data`
+   - Name: `OLA-eBulletin-Data`
    - Choose **Private**.
    - Tick **Add a README file**. The project must not be empty.
    - Click **Create repository**.
@@ -44,10 +44,10 @@ The `samples` and `mockup` folders are never uploaded: they are excluded on purp
 
 ## Step 3: Turn on the website
 
-1. Open the `OLA-Bulletin-Summary` project on github.com.
+1. Open the `OLA-eBulletin-Summary` project on github.com.
 2. Go to **Settings → Pages**.
 3. Under **Source** choose **Deploy from a branch**. Then choose branch **main** and folder **/ (root)**, and click **Save**.
-4. After about a minute the page is at `https://vince-tky.github.io/OLA-Bulletin-Summary/`.
+4. After about a minute the page is at `https://ola-rouse-hill.github.io/OLA-eBulletin-Summary/`.
 
 ## Step 4: Set up "Sign in with Google"
 
@@ -62,26 +62,33 @@ The `samples` and `mockup` folders are never uploaded: they are excluded on purp
    - In Testing, Google itself lets only these people sign in. This is a second lock, on top of GitHub's list.
 5. Under **Clients**, click **Create client**:
    - Application type: **Web application**. Name: `Bulletin page`.
-   - Under **Authorized JavaScript origins** add `https://vince-tky.github.io`.
+   - Under **Authorized JavaScript origins** add `https://ola-rouse-hill.github.io`.
    - Click **Create** and copy the **Client ID**. It ends in `.apps.googleusercontent.com`.
 
-The Client ID is **not** secret. Send it to Claude, who will put it into `config.js`, or put it there yourself.
+The Client ID is **not** secret. It is already in `config.js`.
 
 ## Step 5: Make the tool key (two GitHub keys)
 
-On github.com, click your picture and go to **Settings → Developer settings → Personal access tokens → Fine-grained tokens**.
+**First, let the organisation accept these keys** (once):
+1. Open the organisation page **OLA-Rouse-Hill** on github.com.
+2. Go to **Settings → Personal access tokens → Settings**.
+3. Under **Fine-grained personal access tokens**, choose **Allow access via fine-grained personal access tokens**.
+   - If it asks whether keys need approval, either choice is fine. With approval on, you approve the keys yourself under **Personal access tokens → Pending requests** after making them.
+4. Click **Save**.
+
+Then make the two keys. On github.com, click your picture and go to **Settings → Developer settings → Personal access tokens → Fine-grained tokens**.
 
 **Key A** starts the AI:
 1. Click **Generate new token**.
-2. Name: `Bulletin - start`. Expiration: **Custom**, one year from today.
-3. Repository access: **Only select repositories**, then choose **OLA-Bulletin-Summary**.
+2. Name: `Bulletin - start`. **Resource owner: OLA-Rouse-Hill** (not your own name). Expiration: **Custom**, one year from today.
+3. Repository access: **Only select repositories**, then choose **OLA-eBulletin-Summary**.
 4. Permissions: **Actions: Read and write**. Nothing else.
 5. Click **Generate** and copy the key.
 
 **Key B** handles uploads and results:
 1. Click **Generate new token** again.
-2. Name: `Bulletin - data`. Expiration: one year, the same as Key A.
-3. Repository access: **Only select repositories**, then choose **OLA-Bulletin-Data**.
+2. Name: `Bulletin - data`. **Resource owner: OLA-Rouse-Hill**. Expiration: one year, the same as Key A.
+3. Repository access: **Only select repositories**, then choose **OLA-eBulletin-Data**.
 4. Permissions: **Contents: Read and write**. Nothing else.
 5. Click **Generate** and copy the key.
 
@@ -93,7 +100,7 @@ The **tool key** is the two keys together: **Key A, a space, then Key B**.
 
 ## Step 6: Give GitHub the keys and the list of people
 
-Open the `OLA-Bulletin-Summary` project and go to **Settings → Secrets and variables → Actions**.
+Open the `OLA-eBulletin-Summary` project and go to **Settings → Secrets and variables → Actions**.
 
 On the **Secrets** tab, click **New repository secret** for each of these:
 
@@ -107,21 +114,21 @@ On the **Variables** tab, click **New repository variable** for each of these:
 
 | Name | Value |
 |---|---|
-| `DATA_REPO` | `Vince-TKY/OLA-Bulletin-Data` |
+| `DATA_REPO` | `OLA-Rouse-Hill/OLA-eBulletin-Data` |
 | `GOOGLE_CLIENT_ID` | the Client ID from Step 4 |
 
 Optional, only if you ever want to pay for Claude: add a secret `ANTHROPIC_API_KEY`.
 
 ## Step 7: Try it
 
-1. Open `https://vince-tky.github.io/OLA-Bulletin-Summary/`.
+1. Open `https://ola-rouse-hill.github.io/OLA-eBulletin-Summary/`.
 2. Click **Sign in with Google** at the top right.
 3. Click **⚙ Settings**, paste the **tool key**, and tick **Remember on this computer**.
 4. Choose this week's bulletin PDFs.
 5. Under **Cover private parts**, drag over the prayer list with names.
 6. Click **Read and generate**.
    - "GitHub is starting" appears first, then "the AI is reading".
-   - You can watch the run on github.com under the **Actions** tab of `OLA-Bulletin-Summary`.
+   - You can watch the run on github.com under the **Actions** tab of `OLA-eBulletin-Summary`.
 7. If something goes wrong, the message says what to fix, and **Details on GitHub** opens the run.
 
 ### Common problems

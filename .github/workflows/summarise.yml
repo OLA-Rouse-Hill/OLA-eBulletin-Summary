@@ -21,8 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -34,8 +34,9 @@ jobs:
         env:
           REQUEST_ID: ${{ inputs.request }}
           REQUEST_BLOB: ${{ inputs.blob }}
-          DATA_REPO: ${{ vars.DATA_REPO }}
-          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          # accepted from either the Variables or the Secrets tab
+          DATA_REPO: ${{ vars.DATA_REPO || secrets.DATA_REPO }}
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID || secrets.GOOGLE_CLIENT_ID }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           DATA_TOKEN: ${{ secrets.DATA_TOKEN }}
           ALLOWED_EMAILS: ${{ secrets.ALLOWED_EMAILS }}

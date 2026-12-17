@@ -64,7 +64,8 @@ def save_result(result):
         "content": base64.b64encode(body).decode("ascii"),
     })
     if r.status_code not in (200, 201):
-        print(f"Could not save the result: GitHub answered {r.status_code}")
+        print(f"Could not save the result in {DATA_REPO}: GitHub answered {r.status_code}. "
+              "Check DATA_REPO, and that DATA_TOKEN (Key B) may write to that project (SETUP.md, steps 5-6).")
         sys.exit(1)
 
 
@@ -211,8 +212,9 @@ def main():
     if not re.fullmatch(r"\d{8}-\d{6}-[a-z0-9]{4,12}", REQUEST_ID) or not re.fullmatch(r"[0-9a-f]{40}", REQUEST_BLOB):
         print("Bad request number or upload id.")
         sys.exit(1)
-    if not DATA_REPO or not DATA_TOKEN:
-        print("DATA_REPO or DATA_TOKEN is not set up.")
+    missing = [n for n, v in (("DATA_REPO", DATA_REPO), ("DATA_TOKEN", DATA_TOKEN)) if not v]
+    if missing:
+        print(f"Not set up on GitHub: {', '.join(missing)} (see SETUP.md, step 6).")
         sys.exit(1)
 
     result = {"id": REQUEST_ID, "ok": False}

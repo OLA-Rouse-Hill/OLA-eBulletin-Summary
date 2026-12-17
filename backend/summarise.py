@@ -212,7 +212,10 @@ def main():
     if not re.fullmatch(r"\d{8}-\d{6}-[a-z0-9]{4,12}", REQUEST_ID) or not re.fullmatch(r"[0-9a-f]{40}", REQUEST_BLOB):
         print("Bad request number or upload id.")
         sys.exit(1)
-    missing = [n for n, v in (("DATA_REPO", DATA_REPO), ("DATA_TOKEN", DATA_TOKEN)) if not v]
+    # show which settings GitHub passed in (yes/no only, never the values)
+    for name in ("DATA_REPO", "DATA_TOKEN", "ALLOWED_EMAILS", "GOOGLE_CLIENT_ID", "GEMINI_API_KEY", "ANTHROPIC_API_KEY"):
+        print(f"Setting {name}: {'found' if os.environ.get(name, '').strip() else 'MISSING'}")
+    missing = [n for n, v in (("DATA_REPO", DATA_REPO), ("DATA_TOKEN", DATA_TOKEN)) if not v.strip()]
     if missing:
         print(f"Not set up on GitHub: {', '.join(missing)} (see SETUP.md, step 6).")
         sys.exit(1)

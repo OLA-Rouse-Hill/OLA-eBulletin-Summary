@@ -100,7 +100,9 @@ The **tool key** is the two keys together: **Key A, a space, then Key B**.
 
 ## Step 6: Give GitHub the keys and the list of people
 
-Open the `OLA-eBulletin-Summary` project and go to **Settings → Secrets and variables → Actions**.
+Open the **`OLA-eBulletin-Summary`** project (not the Data one), click its **Settings** tab, and in the left column
+open **Secrets and variables → Actions**. Don't use the **Codespaces** or **Dependabot** pages beside it,
+nor **Environments**, nor the organisation's own settings: the program can't see entries saved there.
 
 On the **Secrets** tab, click **New repository secret** for each of these:
 

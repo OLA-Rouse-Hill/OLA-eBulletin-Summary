@@ -11,7 +11,7 @@ const STORE_KEY = 'ola-bulletin-toolkey-v1';
 const STORE_PROVIDER = 'ola-bulletin-provider-v1';
 const GITHUB_API = 'https://api.github.com';
 const POLL_SECONDS = 8;
-const GIVE_UP_MINUTES = 20;
+const GIVE_UP_MINUTES = 30;
 const STORE_PAGES = 'ola-bulletin-pages-v1';
 const STORE_UI = 'ola-bulletin-ui-lang';
 const ALL_LANGS = ['en', 'zh', 'es'];
@@ -85,7 +85,7 @@ const UI = {
     errBadAnswer: 'The answer could not be read. Please try again.',
     errUpload: 'The upload could not be found on GitHub. Please try again.',
     errRunFailed: 'The run on GitHub stopped with an error.',
-    errTimeout: 'No answer after 20 minutes. Please try again later.',
+    errTimeout: 'No answer after 30 minutes. Please try again later.',
     errNet: 'Could not connect. Please check the internet connection.',
     errRefusal: 'The AI declined this request. Please try again.',
     errTooLong: 'The answer was too long and was cut off. Please try again.',
@@ -176,7 +176,7 @@ const UI = {
     errBadAnswer: '无法读取回答，请再试一次。',
     errUpload: 'GitHub 上找不到上传的资料，请再试一次。',
     errRunFailed: 'GitHub 上的运行出错停止了。',
-    errTimeout: '20 分钟后仍未有回答，请稍后再试。',
+    errTimeout: '30 分钟后仍未有回答，请稍后再试。',
     errNet: '无法连线，请检查网络。',
     errRefusal: 'AI 拒绝了这个请求，请再试一次。',
     errTooLong: '回答太长被截断，请再试一次。',
@@ -520,6 +520,11 @@ function sortByDate(items) {
 }
 
 // Turn the AI's answer into a draft.
+// The AI writes pill labels as <mark>…</mark> (no quotation marks to get wrong): make them pills.
+function aiHtml(html) {
+  return cleanHtml(String(html || '').replace(/<mark>/gi, "<span class='pill'>").replace(/<\/mark>/gi, '</span>'));
+}
+
 function draftFromAI(data, langs) {
   const d = {
     v: 1, langs, date: data.bulletin_date || '', dayName: {},
@@ -530,14 +535,14 @@ function draftFromAI(data, langs) {
     const tc = l === 'en' ? titleCase : (x) => x; // English titles in title case
     d.dayName[l] = tc((data.day_name && data.day_name[l] && data.day_name[l].text) || '');
     const L = (data.letter && data.letter[l]) || {};
-    d.letter[l] = { title: tc(L.title || ''), author: L.author || '', body: cleanHtml(L.body) };
+    d.letter[l] = { title: tc(L.title || ''), author: L.author || '', body: aiHtml(L.body) };
   });
   for (const it of data.items || []) {
     const item = { id: uid(), date: it.date || '', source: it.source || '', qr: it.qr || '', qrDone: false,
                    check: it.check || '' };
     langs.forEach(l => {
       const x = (it.text && it.text[l]) || {};
-      item[l] = { title: l === 'en' ? titleCase(x.title || '') : (x.title || ''), when: x.when || '', body: cleanHtml(x.body) };
+      item[l] = { title: l === 'en' ? titleCase(x.title || '') : (x.title || ''), when: x.when || '', body: aiHtml(x.body) };
     });
     d.items.push(item);
   }

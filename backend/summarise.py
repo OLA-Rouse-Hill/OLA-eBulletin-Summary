@@ -101,6 +101,41 @@ def check_sign_in(req):
 
 # ---------- the AI services ----------
 
+# ---------- checking the AI's answer ----------
+
+def answer_problem(text):
+    """'' if the answer looks whole, else a short reason (for the log: never any bulletin text)."""
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return "not readable"
+    if not isinstance(data, dict) or not isinstance(data.get("items"), list):
+        return "wrong shape"
+    items = data["items"]
+    if not items:
+        return "no notices"
+    bodies = [((x or {}).get("body") or "") for it in items for x in ((it or {}).get("text") or {}).values()]
+    bodies += [((x or {}).get("body") or "") for x in (data.get("letter") or {}).values() if isinstance(x, dict)]
+    if any(re.search(r"<[^>]*$", b) for b in bodies if isinstance(b, str)):
+        return "cut off in the middle"
+    if any(not str((x or {}).get("title") or "").strip() for it in items for x in ((it or {}).get("text") or {}).values()):
+        return "a notice without a title"
+    if not data.get("left_out"):
+        return "nothing listed as left out"
+    return ""
+
+
+def count_items(text):
+    try:
+        return len(json.loads(text).get("items") or [])
+    except (ValueError, AttributeError):
+        return 0
+
+
+GEMINI_SKIPPED = {403: "not allowed for this key", 404: "not available", 429: "daily limit reached or too busy"}
+MAX_ANSWERS = 3  # at most this many answers are asked for in one run (each can take a few minutes)
+
+
 def gemini(req):
     key = os.environ.get("GEMINI_API_KEY", "")
     if not key:
@@ -120,8 +155,12 @@ def gemini(req):
     client = genai.Client(api_key=key)
     models = [m.strip() for m in (os.environ.get("GEMINI_MODEL") or DEFAULT_GEMINI_MODELS).split(",") if m.strip()]
     last = None
+    best = None  # the fullest incomplete answer, if no answer passes the check
+    answers = 0
     for model in models:
-        for thinking in (True, False):
+        thinking = True
+        tries = 0
+        while tries < 2 and answers < MAX_ANSWERS:
             config = types.GenerateContentConfig(
                 system_instruction=req["system"],
                 response_mime_type="application/json",
@@ -135,24 +174,38 @@ def gemini(req):
             except errors.ClientError as e:
                 last = e
                 if e.code == 400 and thinking:
-                    continue  # this model may not take the thinking setting: try once without it
-                if e.code in (403, 404, 429):
-                    break  # not available or daily limit reached: try the next model
+                    print(f"{model}: trying again without the thinking setting")
+                    thinking = False  # this model may not take the thinking setting
+                    continue
+                if e.code in GEMINI_SKIPPED:
+                    print(f"{model}: skipped ({e.code}, {GEMINI_SKIPPED[e.code]})")
+                    break  # try the next model
                 raise Stop("ai_error", f"Gemini {e.code}")
             except errors.ServerError as e:
                 last = e
+                print(f"{model}: skipped ({e.code}, the service had a problem)")
                 break
+            tries += 1
+            answers += 1
             cand = (resp.candidates or [None])[0]
             reason = getattr(getattr(cand, "finish_reason", None), "name", "")
-            if reason == "MAX_TOKENS":
-                raise Stop("too_long")
             if reason in ("SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "RECITATION"):
                 raise Stop("refused", reason)
+            text = resp.text or ""
             usage = resp.usage_metadata
-            return resp.text, model, {
-                "input": getattr(usage, "prompt_token_count", 0) or 0,
-                "output": getattr(usage, "candidates_token_count", 0) or 0,
-            }
+            usage = {"input": getattr(usage, "prompt_token_count", 0) or 0,
+                     "output": getattr(usage, "candidates_token_count", 0) or 0}
+            problem = "too long" if reason == "MAX_TOKENS" else answer_problem(text)
+            if not problem:
+                return text, model, usage, ""
+            n = count_items(text)
+            print(f"{model}: answer incomplete ({problem}, {n} notices); asking again")
+            if n and (best is None or n > best[0]):
+                best = (n, text, model, usage, problem)
+    if best:
+        return best[1], best[2], best[3], best[4]
+    if answers:
+        raise Stop("bad_answer")
     code = getattr(last, "code", 0)
     raise Stop("quota" if code == 429 else "ai_error", f"Gemini {code or type(last).__name__}")
 
@@ -200,7 +253,10 @@ def claude(req):
     if msg.stop_reason == "max_tokens":
         raise Stop("too_long")
     text = "".join(b.text for b in msg.content if b.type == "text")
-    return text, msg.model, {"input": msg.usage.input_tokens, "output": msg.usage.output_tokens}
+    problem = answer_problem(text)
+    if problem and not count_items(text):
+        raise Stop("bad_answer")
+    return text, msg.model, {"input": msg.usage.input_tokens, "output": msg.usage.output_tokens}, problem
 
 
 PROVIDERS = {"gemini": gemini, "claude": claude}
@@ -228,15 +284,22 @@ def main():
         provider = req.get("provider", "gemini")
         if provider not in PROVIDERS:
             raise Stop("bad_request", "unknown AI service")
-        text, model, usage = PROVIDERS[provider](req)
+        text, model, usage, problem = PROVIDERS[provider](req)
         try:
             data = json.loads(text)
         except ValueError:
             raise Stop("bad_answer")
-        if not isinstance(data, dict) or not isinstance(data.get("items"), list):
+        if not isinstance(data, dict) or not isinstance(data.get("items"), list) or not data["items"]:
             raise Stop("bad_answer")
-        result.update(ok=True, provider=provider, model=model, usage=usage, data=data)
-        print(f"Done: {len(data['items'])} notices.")
+        if problem:
+            # the best answer available is incomplete: say so on the first notice, where the checker sees it
+            first = data["items"][0]
+            note = (f"The AI's answer looked incomplete ({problem}): some notices may be missing. "
+                    "Compare with the printed bulletins, or read them again.")
+            first["check"] = (note + " " + str(first.get("check") or "")).strip()
+        result.update(ok=True, provider=provider, model=model, usage=usage, data=data, incomplete=problem)
+        print(f"Done: {len(data['items'])} notices, left out: {len(data.get('left_out') or [])}"
+              + (f" (incomplete: {problem})" if problem else "") + ".")
     except Stop as s:
         result.update(error=s.error, detail=s.detail)
         print(f"Stopped: {s.error} {s.detail}".strip())

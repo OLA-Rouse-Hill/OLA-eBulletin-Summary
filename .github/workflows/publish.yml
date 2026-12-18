@@ -1,0 +1,46 @@
+name: Publish bulletin
+run-name: Publish ${{ inputs.request }}
+
+# Started by the Publish button of the web page (index.html). Saves the checked bulletin on the
+# "published" branch, where the public page (bulletin/index.html) reads it.
+on:
+  workflow_dispatch:
+    inputs:
+      request:
+        description: Request number (made by the web page)
+        required: true
+      blob:
+        description: Id of the uploaded bulletin in the data repository
+        required: true
+
+permissions:
+  contents: write
+
+# one publication at a time, so the archive list is never written twice at once
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install requests google-auth
+      - name: Publish the bulletin
+        run: python backend/publish.py
+        env:
+          REQUEST_ID: ${{ inputs.request }}
+          REQUEST_BLOB: ${{ inputs.blob }}
+          # accepted from either the Variables or the Secrets tab
+          DATA_REPO: ${{ vars.DATA_REPO || secrets.DATA_REPO }}
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID || secrets.GOOGLE_CLIENT_ID }}
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN }}
+          ALLOWED_EMAILS: ${{ secrets.ALLOWED_EMAILS }}
+          PUBLISH_REPO: ${{ github.repository }}
+          PUBLISH_TOKEN: ${{ github.token }}

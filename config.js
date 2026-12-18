@@ -8,5 +8,11 @@ const CONFIG = {
   codeRepo: 'OLA-Rouse-Hill/OLA-eBulletin-Summary',
   dataRepo: 'OLA-Rouse-Hill/OLA-eBulletin-Data',
   workflow: 'summarise.yml',
+  publishWorkflow: 'publish.yml',
   branch: 'main',
+  // Published bulletins are kept on this branch of the program project (see bulletin/index.html).
+  publishedBranch: 'published',
+  // The public bulletin page, and where its Back button goes when there is no previous page.
+  bulletinPage: 'https://ola-rouse-hill.github.io/OLA-eBulletin-Summary/bulletin/',
+  parishWebsite: 'https://www.ourladyoftheangels.org.au/',
 };

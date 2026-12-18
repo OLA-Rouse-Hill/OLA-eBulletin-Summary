@@ -42,7 +42,19 @@ const UI = {
     colourNames: { gold: 'White (gold)', green: 'Green', maroon: 'Red (maroon)', violet: 'Violet', rose: 'Rose' },
     seasonNames: { advent: 'Advent', christmas: 'Christmas Time', lent: 'Lent', holyWeek: 'Holy Week', easter: 'Easter Time', ordinary: 'Ordinary Time' },
     leftOut: 'Left Out of the Online Bulletin',
-    step3Title: '3. Publish to Wix', step3Hint: 'This comes in a later step.',
+    step3Title: '3. Publish',
+    step3Hint: 'Publishing shows this bulletin on the public page and adds it to the archive. Publishing the same Sunday again updates it.',
+    publishBtn: 'Publish', openPublic: 'Open the Public Page',
+    publishWorking: (s, w) => `Publishing… ${s} s · usually under a minute` + (w ? ` · ${w}` : ''),
+    publishDone: (d) => `Published the bulletin of ${d}. The public page shows it within a few minutes.`,
+    publishConfirm: (n) => `${n} point(s) above still need attention. Publish anyway?`,
+    checkOk: 'Ready to publish.', checkDate: 'The bulletin date is missing (at the top of step 2).',
+    checkNotes: (n) => `${n} "Please check" note(s) not yet marked as checked.`,
+    checkQr: (n) => `${n} QR code(s) without a web link.`,
+    checkEmpty: (l, n) => `${n} box(es) without a title in ${l}.`,
+    errPublish: 'The bulletin could not be saved on GitHub. Please try again.',
+    errNoDate: 'Please set the bulletin date at the top of step 2.',
+    errBadBulletin: 'The bulletin could not be published: something in it is too long or damaged.',
     settingsTitle: 'Settings', close: 'Close', aiTitle: 'AI Service',
     providerGemini: 'Google Gemini (Free)', providerClaude: 'Claude (Needs a Paid Key on GitHub)',
     toolKeyTitle: 'Tool Key', toolKeyHint: 'Given to you once by the administrator. Paste all of it.',
@@ -122,7 +134,19 @@ const UI = {
     colourNames: { gold: '白色（金色）', green: '绿色', maroon: '红色（酒红）', violet: '紫色', rose: '玫瑰色' },
     seasonNames: { advent: '将临期', christmas: '圣诞期', lent: '四旬期', holyWeek: '圣周', easter: '复活期', ordinary: '常年期' },
     leftOut: '没有放入网上简讯的内容',
-    step3Title: '3. 发布到 Wix', step3Hint: '下一步才建立。',
+    step3Title: '3. 发布',
+    step3Hint: '发布后，这期简讯会显示在公开网页上，并加入往期简讯。同一主日再次发布会更新内容。',
+    publishBtn: '发布', openPublic: '打开公开网页',
+    publishWorking: (s, w) => `正在发布… ${s} 秒 · 通常不到一分钟` + (w ? ` · ${w}` : ''),
+    publishDone: (d) => `已发布 ${d} 的简讯。公开网页会在几分钟内显示。`,
+    publishConfirm: (n) => `上面还有 ${n} 项需要注意。仍然发布吗？`,
+    checkOk: '可以发布。', checkDate: '未有简讯日期（在第 2 步顶部）。',
+    checkNotes: (n) => `有 ${n} 个“请核对”尚未标示为已核对。`,
+    checkQr: (n) => `有 ${n} 个二维码未加入网址链接。`,
+    checkEmpty: (l, n) => `${l}有 ${n} 个方框没有标题。`,
+    errPublish: '无法在 GitHub 保存简讯，请再试一次。',
+    errNoDate: '请在第 2 步顶部设定简讯日期。',
+    errBadBulletin: '无法发布：简讯中有些内容太长或已损坏。',
     settingsTitle: '设置', close: '关闭', aiTitle: 'AI 服务',
     providerGemini: 'Google Gemini（免费）', providerClaude: 'Claude（需要在 GitHub 放入付费 key）',
     toolKeyTitle: '工具钥匙', toolKeyHint: '由管理员给你一次。请完整贴上。',
@@ -211,7 +235,6 @@ function t(key, ...args) {
 // (index.html already set data-theme and data-season before the page was drawn)
 
 const STORE_THEME = 'ola-bulletin-theme';
-const FAVICON_COLOUR = { gold: '#6b5224', green: '#22473a', maroon: '#57212b', violet: '#38294c', rose: '#6f3d48' };
 
 function applyTheme() {
   const root = document.documentElement;
@@ -222,26 +245,7 @@ function applyTheme() {
   btn.title = t('themeTitle');
   const today = liturgicalColour(new Date());
   $('logo').title = t('seasonTitle', t('colourNames')[today.colour], t('seasonNames')[today.season]);
-  drawFavicon(FAVICON_COLOUR[root.dataset.season] || FAVICON_COLOUR.green);
-}
-
-// The white logo on a rounded square in the season's colour.
-function drawFavicon(colour) {
-  const img = new Image();
-  img.onload = () => {
-    try {
-      const c = document.createElement('canvas');
-      c.width = c.height = 64;
-      const g = c.getContext('2d');
-      g.fillStyle = colour;
-      g.beginPath();
-      g.roundRect(0, 0, 64, 64, 14);
-      g.fill();
-      g.drawImage(img, 5, 5, 54, 54);
-      $('favicon').href = c.toDataURL('image/png');
-    } catch (e) { /* page opened as a file on this computer: keep the plain logo */ }
-  };
-  img.src = 'assets/logo-white.png';
+  drawFavicon(FAVICON_COLOUR[root.dataset.season] || FAVICON_COLOUR.green, $('favicon'), 'assets/logo-white.png');
 }
 
 function setupTheme() {
@@ -261,7 +265,8 @@ function applyUiLang() {
   const b = $('ui-lang-btn');
   b.textContent = uiLang === 'en' ? '中文' : 'English';
   b.lang = uiLang === 'en' ? 'zh-Hans' : 'en';
-  if (lastStatus) setStatus(lastStatus.key, lastStatus.args, lastStatus.kind, lastStatus.extra, lastStatus.link);
+  Object.entries(lastStatusIn).forEach(([id, x]) => setStatusIn(id, x.key, x.args, x.kind, x.extra, x.link));
+  if (state) renderChecks();
   renderSignIn();
   applyTheme();
   if (state) { renderTabs(); renderEditor(); }
@@ -279,118 +284,23 @@ function applyUiLang() {
 
 function uid() { return Math.random().toString(36).slice(2, 10); }
 
-function el(tag, attrs = {}, ...children) {
-  const node = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (k === 'class') node.className = v;
-    else if (k === 'text') node.textContent = v;
-    else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
-    else if (v !== false && v != null) node.setAttribute(k, v === true ? '' : v);
-  }
-  for (const c of children) if (c != null) node.append(c);
-  return node;
-}
-
 // key: a word list entry; args: its values; extra: added after it (a word list entry, or plain text)
 // link: a web address shown as "Details on GitHub"
 function setStatus(key, args = [], kind = '', extra = '', link = null) {
-  lastStatus = { key, args, kind, extra, link };
-  const s = $('status');
+  setStatusIn('status', key, args, kind, extra, link);
+}
+
+const lastStatusIn = {};
+function setStatusIn(id, key, args = [], kind = '', extra = '', link = null) {
+  lastStatusIn[id] = { key, args, kind, extra, link };
+  if (id === 'status') lastStatus = lastStatusIn[id];
+  const s = $(id);
   const more = extra && UI.en[extra] !== undefined ? t(extra) : extra;
   s.textContent = key ? t(key, ...args) + more : '';
   if (link && /^https:\/\/github\.com\//.test(link)) {
     s.append(el('a', { href: link, target: '_blank', rel: 'noopener', text: t('seeRun') }));
   }
   s.className = 'status ' + kind;
-}
-
-// Accept only safe links: web pages, e-mail and phone numbers.
-function safeUrl(raw) {
-  const u = (raw || '').trim();
-  if (!u) return null;
-  if (/^(https?:|mailto:|tel:)/i.test(u)) return u;
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u)) return 'mailto:' + u;
-  if (/^www\.|^[a-z0-9-]+(\.[a-z0-9-]+)+(\/|$)/i.test(u)) return 'https://' + u;
-  return null;
-}
-
-// Colours used by "No Colour" to mark text whose colour is to be removed.
-const SENTINEL = { fore: '#010203', back: '#010204' };
-const SENTINEL_RGB = ['rgb(1, 2, 3)', 'rgb(1, 2, 4)'];
-
-// A colour worth keeping (a real colour; not plain black text, white, or see-through).
-function okColour(value, isText) {
-  const v = (value || '').trim().toLowerCase();
-  if (!v || SENTINEL_RGB.includes(v) || v === SENTINEL.fore || v === SENTINEL.back) return '';
-  if (!/^(#[0-9a-f]{3,8}|rgba?\([0-9.,\s%]+\))$/.test(v)) return '';
-  if (/^rgba\(.*,\s*0(\.0+)?\)$/.test(v)) return '';
-  if (isText && /^(#000|#000000|rgb\(0, 0, 0\))$/.test(v)) return '';
-  if (!isText && /^(#fff|#ffffff|rgb\(255, 255, 255\))$/.test(v)) return '';
-  return v;
-}
-
-// Keep only simple formatting: paragraphs, bold, italic, underline, colours, lists, links.
-const KEEP = { P: 'P', DIV: 'P', BR: 'BR', STRONG: 'STRONG', B: 'STRONG', EM: 'EM', I: 'EM', U: 'U',
-               UL: 'UL', OL: 'OL', LI: 'LI', A: 'A', BLOCKQUOTE: 'BLOCKQUOTE' };
-const ALIGNS = ['left', 'center', 'right', 'justify'];
-function cleanHtml(html) {
-  const doc = new DOMParser().parseFromString('<body>' + (html || '') + '</body>', 'text/html');
-  const out = document.createElement('div');
-  const walk = (src, dst) => {
-    for (const n of src.childNodes) {
-      if (n.nodeType === Node.TEXT_NODE) { dst.append(n.nodeValue); continue; }
-      if (n.nodeType !== Node.ELEMENT_NODE) continue;
-      if (['SCRIPT', 'STYLE', 'TEMPLATE', 'HEAD', 'TITLE', 'META'].includes(n.tagName)) continue;
-      if (n.tagName === 'SPAN' || n.tagName === 'FONT') {
-        // styled text (from the colour buttons, or pasted from Word or a web page)
-        const st = n.style;
-        const colour = okColour(n.tagName === 'FONT' ? n.getAttribute('color') : st.color, true);
-        const back = okColour(st.backgroundColor, false);
-        let target = dst;
-        const wrap = (tagName) => { const e = document.createElement(tagName); target.append(e); target = e; };
-        if (n.classList.contains('pill')) {
-          const pill = document.createElement('span');
-          pill.className = 'pill';
-          if (colour) pill.style.color = colour;
-          if (back) pill.style.backgroundColor = back;
-          dst.append(pill);
-          walk(n, pill);
-          continue;
-        }
-        if (/bold|[6-9]00/.test(st.fontWeight)) wrap('STRONG');
-        if (st.fontStyle === 'italic') wrap('EM');
-        if (/underline/.test(st.textDecoration || st.textDecorationLine || '')) wrap('U');
-        if (colour || back) {
-          const span = document.createElement('span');
-          if (colour) span.style.color = colour;
-          if (back) span.style.backgroundColor = back;
-          target.append(span);
-          target = span;
-        }
-        walk(n, target);
-        continue;
-      }
-      const tag = KEEP[n.tagName];
-      if (!tag) { walk(n, dst); continue; }
-      if (tag === 'A') {
-        const href = safeUrl(n.getAttribute('href'));
-        if (!href) { walk(n, dst); continue; }
-        const a = document.createElement('a');
-        a.setAttribute('href', href);
-        dst.append(a);
-        walk(n, a);
-        continue;
-      }
-      const e = document.createElement(tag);
-      const align = (n.style && n.style.textAlign) || n.getAttribute('align') || '';
-      if (['P', 'LI', 'UL', 'OL'].includes(tag) && ALIGNS.includes(align) && align !== 'left') e.style.textAlign = align;
-      dst.append(e);
-      if (tag !== 'BR') walk(n, e);
-    }
-  };
-  walk(doc.body, out);
-  out.querySelectorAll('p').forEach(p => { if (!p.textContent.trim() && !p.querySelector('br,a')) p.remove(); });
-  return out.innerHTML.trim();
 }
 
 // English titles in title case: "Decree Establishing the Parochial District of Box Hill and Gables".
@@ -415,10 +325,6 @@ function titleCase(text) {
       return m[1] + m[2].charAt(0).toUpperCase() + m[2].slice(1) + m[3];
     }).join('');
   }).join('');
-}
-
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 }
 
 function bytesToBase64(bytes) {
@@ -596,6 +502,7 @@ function save() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     try { localStorage.setItem(STORE_DRAFT, JSON.stringify(state)); } catch (e) { /* storage full or blocked */ }
+    if (state) renderChecks();
   }, 400);
 }
 
@@ -749,6 +656,7 @@ const RESULT_ERRORS = {
   not_set_up: 'errNotSetUp', no_key: 'errNoAiKey', quota: 'errQuota', ai_error: 'errAi',
   bad_answer: 'errBadAnswer', bad_request: 'errBadAnswer', upload_missing: 'errUpload',
   too_long: 'errTooLong', refused: 'errRefusal',
+  publish_failed: 'errPublish', no_date: 'errNoDate', bad_bulletin: 'errBadBulletin',
 };
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -787,7 +695,7 @@ async function fetchResult(id, keys) {
 }
 
 // Wait for results/<id>.json; meanwhile watch the run on GitHub to show progress and notice failures.
-async function waitForResult(id, keys, onPhase) {
+async function waitForResult(id, keys, onPhase, workflow = CONFIG.workflow) {
   const deadline = Date.now() + GIVE_UP_MINUTES * 60 * 1000;
   let runUrl = null, lastRunCheck = 0;
   while (Date.now() < deadline) {
@@ -797,7 +705,7 @@ async function waitForResult(id, keys, onPhase) {
     if (Date.now() - lastRunCheck < 20000) continue;
     lastRunCheck = Date.now();
     const r = await gh(keys.actions, 'GET',
-      `/repos/${CONFIG.codeRepo}/actions/workflows/${CONFIG.workflow}/runs?event=workflow_dispatch&per_page=20`);
+      `/repos/${CONFIG.codeRepo}/actions/workflows/${workflow}/runs?event=workflow_dispatch&per_page=20`);
     if (r.status !== 200) continue;
     const run = ((await r.json()).workflow_runs || []).find(x => (x.display_title || '').includes(id));
     if (!run) continue;
@@ -883,6 +791,102 @@ function errorKey(err) {
   return null;
 }
 
+// ---------- step 3: publish to the public page ----------
+
+// What still needs attention before publishing.
+function publishProblems() {
+  const out = [];
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(state.date || '')) out.push(['checkDate']);
+  const notes = state.items.filter(it => it.check).length;
+  if (notes) out.push(['checkNotes', notes]);
+  const qr = state.items.filter(it => it.qr && !it.qrDone).length;
+  if (qr) out.push(['checkQr', qr]);
+  state.langs.forEach(l => {
+    const empty = state.items.filter(it => !(it[l] && it[l].title.trim())).length;
+    if (empty) out.push(['checkEmpty', LANG_NAME[l], empty]);
+  });
+  return out;
+}
+
+function renderChecks() {
+  const ul = $('publish-checks');
+  const problems = publishProblems();
+  ul.replaceChildren(...(problems.length
+    ? problems.map(([key, ...args]) => el('li', { class: 'warn', text: t(key, ...args) }))
+    : [el('li', { text: t('checkOk') })]));
+}
+
+// Only what the public page shows, cleaned once more.
+function publicCopy() {
+  const b = { v: 1, date: state.date, langs: state.langs.slice(), dayName: {}, letter: null, items: [], regular: {} };
+  state.langs.forEach(l => {
+    b.dayName[l] = state.dayName[l] || '';
+    b.regular[l] = cleanHtml(state.regular[l]);
+  });
+  if (state.letter.show) {
+    b.letter = {};
+    state.langs.forEach(l => {
+      const L = state.letter[l];
+      b.letter[l] = { title: L.title, author: L.author, body: cleanHtml(L.body) };
+    });
+  }
+  b.items = state.items.map(it => {
+    const x = { date: it.date || '' };
+    state.langs.forEach(l => { x[l] = { title: it[l].title, when: it[l].when, body: cleanHtml(it[l].body) }; });
+    return x;
+  });
+  return b;
+}
+
+async function publishBulletin() {
+  const out = 'publish-status';
+  if (!state) return;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(state.date || '')) { setStatusIn(out, 'errNoDate', [], 'error'); return; }
+  if (!signedIn()) {
+    googleToken = null;
+    renderSignIn();
+    setStatusIn(out, 'notSignedIn', [], 'error');
+    if (googleReady()) google.accounts.id.prompt();
+    return;
+  }
+  const keys = toolKeys();
+  if (!keys.actions) { setStatusIn(out, 'noKey', [], 'error'); openSettings(); $('tool-key').focus(); return; }
+  const problems = publishProblems();
+  if (problems.length && !confirm(t('publishConfirm', problems.length))) return;
+
+  const btn = $('publish-btn');
+  btn.disabled = true;
+  const started = Date.now();
+  const secs = () => Math.round((Date.now() - started) / 1000);
+  let phase = 'queued';
+  let tick = null;
+  try {
+    const id = newRequestId();
+    const request = { v: 1, id, kind: 'publish', google_token: googleToken, bulletin: publicCopy() };
+    setStatusIn(out, 'uploading');
+    const up = await gh(keys.data, 'POST', `/repos/${CONFIG.dataRepo}/git/blobs`,
+      { content: bytesToBase64(new TextEncoder().encode(JSON.stringify(request))), encoding: 'base64' });
+    if (up.status !== 201) throw ghError(up);
+    const { sha } = await up.json();
+    const go = await gh(keys.actions, 'POST', `/repos/${CONFIG.codeRepo}/actions/workflows/${CONFIG.publishWorkflow}/dispatches`,
+      { ref: CONFIG.branch, inputs: { request: id, blob: sha } });
+    if (go.status !== 204 && go.status !== 200) throw ghError(go);
+    tick = setInterval(() => setStatusIn(out, 'publishWorking', [secs(), t(phase)]), 1000);
+    const result = await waitForResult(id, keys, (p) => { phase = p; }, CONFIG.publishWorkflow);
+    if (!result.ok) throw Object.assign(new Error(result.error || 'failed'), { uiKey: RESULT_ERRORS[result.error] || 'errPublish' });
+    clearInterval(tick);
+    setStatusIn(out, 'publishDone', [result.date || state.date], 'ok');
+    $('public-link').href = CONFIG.bulletinPage;
+  } catch (err) {
+    console.error(err);
+    clearInterval(tick);
+    setStatusIn(out, 'errPrefix', [], 'error', errorKey(err) || (err && err.message) || String(err), err && err.runUrl);
+  } finally {
+    clearInterval(tick);
+    btn.disabled = false;
+  }
+}
+
 // ---------- step 2: the editor ----------
 
 function showEditor() {
@@ -892,6 +896,7 @@ function showEditor() {
   if (!state.langs.includes(view)) view = state.langs[0];
   renderTabs();
   renderEditor();
+  renderChecks();
 }
 
 function renderTabs() {
@@ -1355,6 +1360,8 @@ function init() {
   });
   $('read-btn').addEventListener('click', readBulletins);
   $('save-file').addEventListener('click', saveDraftFile);
+  $('publish-btn').addEventListener('click', publishBulletin);
+  $('public-link').href = CONFIG.bulletinPage;
   $('open-file').addEventListener('change', (e) => { if (e.target.files[0]) openDraftFile(e.target.files[0]); e.target.value = ''; });
   setupToolbar();
 

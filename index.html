@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OLA Online Bulletin</title>
 <link rel="icon" id="favicon" href="assets/logo-black.png">
-<link rel="stylesheet" href="style.css?v=0.4">
-<script src="season.js?v=0.4"></script>
+<link rel="stylesheet" href="theme.css?v=0.5">
+<link rel="stylesheet" href="style.css?v=0.5">
+<script src="season.js?v=0.5"></script>
 <script>
   // choose the colours before the page is drawn, so it never flashes in the wrong colour
   (function () {
@@ -122,8 +123,14 @@
 
   <!-- STEP 3 -->
   <section id="step3" class="panel" hidden>
-    <h2 data-i18n="step3Title">3. Publish to Wix</h2>
-    <p class="hint" data-i18n="step3Hint">This comes in a later step.</p>
+    <h2 data-i18n="step3Title">3. Publish</h2>
+    <p class="hint" data-i18n="step3Hint"></p>
+    <ul id="publish-checks" class="checks"></ul>
+    <div class="actions">
+      <button type="button" id="publish-btn" class="primary" data-i18n="publishBtn">Publish</button>
+      <a id="public-link" class="btn" target="_blank" rel="noopener" data-i18n="openPublic">Open the Public Page</a>
+    </div>
+    <p id="publish-status" class="status" aria-live="polite"></p>
   </section>
 </main>
 
@@ -160,8 +167,9 @@
 </dialog>
 
 <script src="https://accounts.google.com/gsi/client" async></script>
-<script src="config.js?v=0.4"></script>
-<script src="prompt.js?v=0.4"></script>
-<script src="app.js?v=0.4"></script>
+<script src="config.js?v=0.5"></script>
+<script src="shared.js?v=0.5"></script>
+<script src="prompt.js?v=0.5"></script>
+<script src="app.js?v=0.6"></script>
 </body>
 </html>

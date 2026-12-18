@@ -8,6 +8,7 @@ What you will have at the end:
 - **The tool's page** at `https://ola-rouse-hill.github.io/OLA-eBulletin-Summary/`
 - **Sign in with Google**: only the Gmail addresses you list can use it
 - **Gemini (free)** reads the bulletins, running on GitHub where the keys are kept safe
+- **The public bulletin page**, with an archive, that your Wix button links to
 
 ---
 
@@ -133,6 +134,19 @@ Optional, only if you ever want to pay for Claude: add a secret `ANTHROPIC_API_K
    - You can watch the run on github.com under the **Actions** tab of `OLA-eBulletin-Summary`.
 7. If something goes wrong, the message says what to fix, and **Details on GitHub** opens the run.
 
+## Step 8: Publish, and link the Wix button
+
+1. After checking the bulletin, click **Publish** in step 3 of the tool.
+   - The first publication also creates the archive. It is kept on a separate branch called `published`; leave that branch alone.
+2. The public page is `https://ola-rouse-hill.github.io/OLA-eBulletin-Summary/bulletin/`. It always shows the latest bulletin, and **Archive** lists the earlier ones.
+3. In the **Wix Editor**, link the button that leads to the bulletin:
+   - Click the button, then the link icon (🔗).
+   - Choose **Web Address** and paste the address above.
+   - Choose **Open in the current window**, so the bulletin's **← Back** button returns to your page.
+   - Click **Done**, then **Publish** the Wix site.
+
+You only do this once: the address stays the same every week.
+
 ### Common problems
 
 | Message | What to do |
@@ -142,3 +156,4 @@ Optional, only if you ever want to pay for Claude: add a secret `ANTHROPIC_API_K
 | "This Google account is not on the list" | Add the address to `ALLOWED_EMAILS` (Step 6), and as a test user (Step 4). |
 | "The tool is not fully set up on GitHub" | One of the Step 6 entries is missing or misspelt. |
 | "The AI's free daily limit is used up" | Wait until tomorrow. The limit resets at midnight US Pacific time. |
+| "The bulletin could not be saved on GitHub" | In the organisation's **Settings → Actions → General → Workflow permissions**, choose **Read and write permissions** and save. |

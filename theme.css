@@ -1,0 +1,33 @@
+/* Shared by the tool (index.html) and the public bulletin page (bulletin/index.html). */
+
+/* ---------- theme colours ----------
+   data-theme: light | dark (chosen by the reader)
+   data-season: gold | green | maroon | violet | rose (from the liturgical calendar, see season.js)
+   --accent       buttons and strong marks
+   --accent-ink   headings and links on the page background
+   --accent-soft  tinted backgrounds
+   --accent-paper headings inside the white "paper" boxes (always light)
+   --header-bg    the top bar in the dark theme */
+
+:root, [data-theme="light"] {
+  --bg: #f5f3ee; --surface: #ffffff; --surface-2: #faf8f3; --ink: #2b2a27; --muted: #6b675f; --line: #e3ded3;
+  --paper: #ffffff; --paper-ink: #2b2a27; --paper-line: #e6e1d6; --paper-muted: #6b675f;
+  --ok: #2f6b45; --err: #a8323a; --shadow: 0 1px 3px rgba(40, 30, 10, .06);
+}
+[data-theme="dark"] {
+  --bg: #151619; --surface: #1e2024; --surface-2: #25282d; --ink: #e6e2da; --muted: #a49e93; --line: #34373d;
+  --paper: #efebe3; --paper-ink: #2b2a27; --paper-line: #d6cfc2; --paper-muted: #645f56;
+  --ok: #8fc4a0; --err: #e79aa0; --shadow: 0 1px 3px rgba(0, 0, 0, .4);
+}
+
+[data-season="gold"]   { --accent: #8a6a2f; --accent-ink: #7a5c25; --accent-soft: #f3ecdd; --accent-paper: #7a5c25; --header-bg: #6b5224; }
+[data-season="green"]  { --accent: #2f5d4c; --accent-ink: #2a5444; --accent-soft: #e4ede8; --accent-paper: #2a5444; --header-bg: #22473a; }
+[data-season="maroon"] { --accent: #6e2b36; --accent-ink: #692833; --accent-soft: #f2e4e6; --accent-paper: #692833; --header-bg: #57212b; }
+[data-season="violet"] { --accent: #4a3762; --accent-ink: #45335c; --accent-soft: #ebe6f1; --accent-paper: #45335c; --header-bg: #38294c; }
+[data-season="rose"]   { --accent: #94525f; --accent-ink: #864a56; --accent-soft: #f4e6e9; --accent-paper: #864a56; --header-bg: #6f3d48; }
+
+[data-theme="dark"][data-season="gold"]   { --accent: #9a7a3c; --accent-ink: #d4b57a; --accent-soft: #2b261b; }
+[data-theme="dark"][data-season="green"]  { --accent: #3d7360; --accent-ink: #8bbba5; --accent-soft: #19251f; }
+[data-theme="dark"][data-season="maroon"] { --accent: #8a3a47; --accent-ink: #d59ca5; --accent-soft: #2a1b1e; }
+[data-theme="dark"][data-season="violet"] { --accent: #5d4880; --accent-ink: #bba9d6; --accent-soft: #221d2c; }
+[data-theme="dark"][data-season="rose"]   { --accent: #a0606d; --accent-ink: #dcaab4; --accent-soft: #2b1e22; }

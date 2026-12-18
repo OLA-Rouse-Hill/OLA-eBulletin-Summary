@@ -96,7 +96,6 @@ def check_bulletin(b):
         "dayName": {l: text((b.get("dayName") or {}).get(l, ""), 300) for l in langs},
         "letter": per_lang(letter, ("title", "author", "body")) if isinstance(letter, dict) else None,
         "items": [],
-        "regular": {l: text((b.get("regular") or {}).get(l, "")) for l in langs},
         "published_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
     for it in items:

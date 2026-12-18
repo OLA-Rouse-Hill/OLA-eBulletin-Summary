@@ -39,7 +39,7 @@ Write, in every requested language:
    - readings, psalm, Gospel, reflections, the creed, the rosary and other prayer texts;
    - names of the sick, the deceased, people baptised or married (privacy: the web page is public);
    - raffle winners; private mobile numbers (point readers to the Parish Office instead);
-   - the standard information printed every week (regular Mass times, office hours, address, staff list, schools, donation bank details): the web page has its own fixed section for it;
+   - the standard information printed every week (regular Mass times, office hours, address, staff list, schools, donation bank details): readers find it on the parish website;
    - events that are over before the bulletin date, and leftover boxes from older issues. When a date has no year, take its next occurrence after the bulletin date; if the weekday printed with it does not match that year, it is a leftover.
 
 4. QR codes cannot be scanned on a phone screen. When an item relies on a QR code, write the item so it still makes sense without it, and put in "qr" what the code was for (in English, e.g. "Bishop's Good Works Appeal donation page"). Never invent web addresses. Otherwise "qr" is an empty string.
@@ -68,24 +68,6 @@ Children's Liturgy = 儿童礼仪
 Catechumen class (RCIA) = 慕道班
 Duc in Altum ("Put out into the deep") talks = 划向深处 讲座
 Parish Office = 堂区办公室`;
-
-const DEFAULT_REGULAR = {
-  en: `<p><strong>Weekend Masses:</strong> Saturday 5:30 pm, 6:30 pm (Santa Sophia), first Saturday 7:00 pm (Spanish) · Sunday 8:30 am, 10:00 am, 11:30 am (Santa Sophia), 3:00 pm (Chinese), 5:30 pm</p>
-<p><strong>Weekday Masses:</strong> Mon–Thu 7:00 am &amp; 9:15 am · Fri 9:15 am &amp; 7:00 pm · Sat 9:15 am</p>
-<p><strong>Reconciliation:</strong> Mon–Sat after the 9:15 am Mass (about 9:45 am)</p>
-<p><strong>Parish Office:</strong> Mon–Fri 9:45 am – 5:15 pm · 8883 4063 · <a href="mailto:parishoffice@ourladyoftheangels.au">parishoffice@ourladyoftheangels.au</a></p>
-<p>More information: <a href="https://www.ourladyoftheangels.org.au">www.ourladyoftheangels.org.au</a></p>`,
-  zh: `<p><strong>主日弥撒：</strong>周六 下午5:30、晚上6:30（Santa Sophia），每月首周六晚上7:00（西班牙文）· 周日 上午8:30、10:00、11:30（Santa Sophia）、下午3:00（中文）、下午5:30</p>
-<p><strong>平日弥撒：</strong>周一至周四 上午7:00及9:15 · 周五 上午9:15及晚上7:00 · 周六 上午9:15</p>
-<p><strong>修和圣事：</strong>周一至周六 上午9:15弥撒后（约9:45）</p>
-<p><strong>堂区办公室：</strong>周一至周五 上午9:45至下午5:15 · 8883 4063 ·<a href="mailto:parishoffice@ourladyoftheangels.au">parishoffice@ourladyoftheangels.au</a></p>
-<p>更多资讯：<a href="https://www.ourladyoftheangels.org.au">www.ourladyoftheangels.org.au</a></p>`,
-  es: `<p><strong>Misas de fin de semana:</strong> sábado 5:30 p. m., 6:30 p. m. (Santa Sophia), primer sábado 7:00 p. m. (en español) · domingo 8:30 a. m., 10:00 a. m., 11:30 a. m. (Santa Sophia), 3:00 p. m. (en chino), 5:30 p. m.</p>
-<p><strong>Misas entre semana:</strong> lun–jue 7:00 a. m. y 9:15 a. m. · vie 9:15 a. m. y 7:00 p. m. · sáb 9:15 a. m.</p>
-<p><strong>Confesiones:</strong> lun–sáb después de la Misa de 9:15 a. m. (hacia las 9:45 a. m.)</p>
-<p><strong>Oficina parroquial:</strong> lun–vie 9:45 a. m. – 5:15 p. m. · 8883 4063 ·<a href="mailto:parishoffice@ourladyoftheangels.au">parishoffice@ourladyoftheangels.au</a></p>
-<p>Más información: <a href="https://www.ourladyoftheangels.org.au">www.ourladyoftheangels.org.au</a></p>`,
-};
 
 function buildUserText(langs, glossary) {
   return `Write this week's online bulletin from the bulletin(s) above.

@@ -3,18 +3,18 @@
 'use strict';
 
 const WORDS = {
-  en: { parish: 'Our Lady of the Angels', back: '← Back', archive: 'Archive', thisWeek: 'This Week',
-        letter: 'From the Parish Priest', items: 'Notices & Activities', regular: 'Regular Information',
-        published: 'Published', archiveTitle: 'Past Bulletins', latest: 'Latest', site: 'Parish website',
+  en: { parish: 'Our Lady of the Angels', back: '← Back', archive: 'Archive', thisWeek: 'Bulletin of the Week',
+        letter: 'From the Parish Priest', items: 'Notices & Activities',
+        published: 'Published', archiveTitle: 'Past Bulletins', latest: 'Latest', site: 'Parish website', toc: 'In This Bulletin', tocBtn: 'Contents',
         none: 'No bulletin has been published yet.', error: 'The bulletin could not be loaded. Please try again later.',
         missing: 'This bulletin could not be found.', locale: 'en-AU' },
   zh: { parish: '天使之母堂', back: '← 返回', archive: '往期简讯', thisWeek: '本周简讯',
-        letter: '主任司铎的话', items: '通告与活动', regular: '常规资讯',
-        published: '发布于', archiveTitle: '往期简讯', latest: '最新', site: '堂区网站',
+        letter: '主任司铎的话', items: '通告与活动',
+        published: '发布于', archiveTitle: '往期简讯', latest: '最新', site: '堂区网站', toc: '本期内容', tocBtn: '目录',
         none: '暂时未有已发布的简讯。', error: '无法载入简讯，请稍后再试。', missing: '找不到这期简讯。', locale: 'zh-CN' },
-  es: { parish: 'Our Lady of the Angels', back: '← Volver', archive: 'Archivo', thisWeek: 'Esta semana',
-        letter: 'Palabras del Párroco', items: 'Avisos y actividades', regular: 'Información general',
-        published: 'Publicado', archiveTitle: 'Boletines anteriores', latest: 'Último', site: 'Sitio web parroquial',
+  es: { parish: 'Our Lady of the Angels', back: '← Volver', archive: 'Archivo', thisWeek: 'Boletín de la semana',
+        letter: 'Palabras del Párroco', items: 'Avisos y actividades',
+        published: 'Publicado', archiveTitle: 'Boletines anteriores', latest: 'Último', site: 'Sitio web parroquial', toc: 'En este boletín', tocBtn: 'Índice',
         none: 'Todavía no hay boletines publicados.', error: 'No se pudo cargar el boletín. Inténtelo más tarde.',
         missing: 'No se encontró este boletín.', locale: 'es' },
 };
@@ -86,6 +86,7 @@ function rich(html, cls = 'rich') {
 }
 
 function message(text) {
+  hideMenu();
   $('content').replaceChildren(el('p', { class: 'message', text }));
 }
 
@@ -111,37 +112,100 @@ function renderBulletin() {
   renderFrame(isLatest ? W.thisWeek : (day || formatDate(b.date)),
               (isLatest ? [day, formatDate(b.date)] : [formatDate(b.date)]).filter(Boolean).join(' · '));
   const parts = [];
+  const menu = [];   // what the side menu lists: {id, text, when, sub}
   const L = b.letter && b.letter[lang];
   if (L && (L.body || L.title)) {
     const card = el('article', { class: 'card letter' });
     if (L.title) card.append(el('h3', { text: L.title }));
     card.append(rich(L.body));
     if (L.author) card.append(el('p', { class: 'author', text: L.author }));
-    parts.push(el('section', { class: 'section' }, el('h2', { text: W.letter }), card));
+    parts.push(el('section', { class: 'section', id: 'letter' }, el('h2', { text: W.letter }), card));
+    menu.push({ id: 'letter', text: W.letter });
   }
   const items = (b.items || []).filter(it => it[lang] && (it[lang].title || it[lang].body));
   if (items.length) {
-    const sec = el('section', { class: 'section' }, el('h2', { text: W.items }));
-    items.forEach(it => {
-      const x = it[lang];
-      const card = el('article', { class: 'card' });
+    const sec = el('section', { class: 'section', id: 'notices' }, el('h2', { text: W.items }));
+    menu.push({ id: 'notices', text: W.items });
+    items.forEach((it, i) => {
+      const x = it[lang], id = `notice-${i + 1}`;
+      const card = el('article', { class: 'card', id });
       if (x.title) card.append(el('h3', { text: x.title }));
       if (x.when) card.append(el('div', { class: 'when', text: x.when }));
       card.append(rich(x.body));
       sec.append(card);
+      menu.push({ id, text: x.title || x.when || `${i + 1}`, when: x.title ? x.when : '', sub: true });
     });
     parts.push(sec);
   }
-  if (b.regular && b.regular[lang]) {
-    parts.push(el('section', { class: 'section' }, el('h2', { text: W.regular }),
-                  el('div', { class: 'card' }, rich(b.regular[lang], 'rich regular'))));
-  }
   $('content').replaceChildren(...parts);
+  renderMenu(menu);
   $('published').textContent = b.published_at ? `${W.published} ${formatDate(b.published_at.slice(0, 10))}` : '';
+}
+
+// ---------- the side menu ("In This Bulletin") ----------
+// Wide screens: a list beside the bulletin that stays in view. Phones and narrow windows: a round
+// "Contents" button at the bottom right that opens the same list.
+
+function renderMenu(entries) {
+  const W = WORDS[lang], toc = $('toc'), btn = $('toc-btn');
+  setMenuOpen(false);
+  if (entries.length < 3) { toc.hidden = btn.hidden = true; return; }   // too short to need one
+  const list = el('ul');
+  entries.forEach(e => list.append(el('li', { class: e.sub ? 'sub' : 'top' },
+    el('a', { href: '#' + e.id, onclick: () => { chosen = e.id; setMenuOpen(false); } },
+      el('span', { class: 'toc-title', text: e.text }),
+      e.when ? el('span', { class: 'toc-when', text: e.when }) : null))));
+  toc.replaceChildren(el('div', { class: 'toc-head', text: W.toc }), list);
+  toc.setAttribute('aria-label', W.toc);
+  $('toc-btn-text').textContent = W.tocBtn;
+  toc.hidden = btn.hidden = false;
+  markCurrent();
+}
+
+function hideMenu() { $('toc').hidden = $('toc-btn').hidden = true; setMenuOpen(false); }
+
+function setMenuOpen(open) {
+  $('toc').classList.toggle('open', open);
+  $('toc-btn').setAttribute('aria-expanded', String(open));
+}
+
+// Highlights the part of the bulletin being read: the one just chosen in the menu (until the reader
+// scrolls by hand: near the end the page cannot scroll it to the top), else the last one scrolled past.
+let chosen = '';
+function markCurrent() {
+  const links = [...$('toc').querySelectorAll('a')];
+  if (!links.length) return;
+  const atBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+  let current = links[0];
+  for (const a of links) {
+    const target = document.getElementById(a.hash.slice(1));
+    if (target && target.getBoundingClientRect().top < 150) current = a;
+  }
+  if (atBottom) current = links[links.length - 1];
+  if (chosen) current = links.find(a => a.hash === '#' + chosen) || current;
+  links.forEach(a => a.classList.toggle('current', a === current));
+}
+
+function setupMenu() {
+  let queued = false;
+  addEventListener('scroll', () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; markCurrent(); });
+  }, { passive: true });
+  ['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach(type =>
+    addEventListener(type, () => { if (chosen) { chosen = ''; markCurrent(); } }, { passive: true }));
+  $('toc-btn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    setMenuOpen(!$('toc').classList.contains('open'));
+  });
+  document.addEventListener('click', (e) => { if (!$('toc').contains(e.target)) setMenuOpen(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenuOpen(false); });
 }
 
 function renderArchive() {
   const W = WORDS[lang];
+  hideMenu();
   renderFrame(W.archiveTitle, '');
   const list = el('ul', { class: 'archive-list' });
   (archive.bulletins || []).forEach(e => {
@@ -167,6 +231,7 @@ async function start() {
     if (document.referrer && history.length > 1) history.back();
     else location.href = CONFIG.parishWebsite;
   });
+  setupMenu();
   lang = pickLanguage(['en', 'zh', 'es']);
   try {
     archive = await getJson('index.json');

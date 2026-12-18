@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>This Week – Our Lady of the Angels</title>
+<title>Bulletin of the Week – Our Lady of the Angels</title>
 <meta name="description" content="The weekly bulletin of Our Lady of the Angels Parish, Rouse Hill: notices, activities and Mass times.">
-<meta property="og:title" content="This Week – Our Lady of the Angels">
+<meta property="og:title" content="Bulletin of the Week – Our Lady of the Angels">
 <meta property="og:description" content="Notices and activities of Our Lady of the Angels Parish, Rouse Hill.">
 <link rel="icon" id="favicon" href="../assets/logo-black.png">
 <link rel="stylesheet" href="../theme.css?v=0.5">
-<link rel="stylesheet" href="bulletin.css?v=0.5">
+<link rel="stylesheet" href="bulletin.css?v=0.6">
 </head>
 <body>
 <header class="band">
@@ -23,13 +23,20 @@
     <img src="../assets/logo-white.png" alt="" class="logo">
     <div>
       <div id="parish" class="parish">Our Lady of the Angels</div>
-      <h1 id="heading">This Week</h1>
+      <h1 id="heading">Bulletin of the Week</h1>
       <div id="subheading" class="subheading"></div>
     </div>
   </div>
 </header>
 
-<main id="content" aria-live="polite"></main>
+<div class="layout">
+  <main id="content" aria-live="polite"></main>
+  <nav id="toc" class="toc" hidden></nav>
+</div>
+<button type="button" id="toc-btn" class="toc-btn" aria-controls="toc" aria-expanded="false" hidden>
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+  <span id="toc-btn-text">Contents</span>
+</button>
 
 <footer class="foot">
   <span id="published"></span>
@@ -39,6 +46,6 @@
 <script src="../config.js?v=0.5"></script>
 <script src="../season.js?v=0.5"></script>
 <script src="../shared.js?v=0.5"></script>
-<script src="bulletin.js?v=0.5"></script>
+<script src="bulletin.js?v=0.7"></script>
 </body>
 </html>

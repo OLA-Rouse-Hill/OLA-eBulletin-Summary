@@ -6,7 +6,6 @@ const PDFJS_URL = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.min
 const PDFJS_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.worker.min.mjs';
 const STORE_COVERS = 'ola-bulletin-covers-v1';
 const STORE_DRAFT = 'ola-bulletin-draft-v1';
-const STORE_REGULAR = 'ola-bulletin-regular-v2';
 const STORE_GLOSSARY = 'ola-bulletin-glossary-v1';
 const STORE_KEY = 'ola-bulletin-toolkey-v1';
 const STORE_PROVIDER = 'ola-bulletin-provider-v1';
@@ -97,7 +96,6 @@ const UI = {
     includeLetter: "Include the Parish Priest's Letter This Week",
     titlePh: 'Title', whenPh: 'Date and Time', authorPh: 'Author',
     sortByDate: 'Sort by Date', addBox: '＋ Add a Box',
-    regularHint: 'This part stays the same each week: changes are kept for next week too.',
     dragTitle: 'Drag to Move', sortDateTitle: 'Date Used for Sorting',
     translatedFrom: (src) => `Translated from ${({ en: 'English', zh: 'Chinese', es: 'Spanish' })[src] || src}`,
     moveUp: 'Move Up', moveDown: 'Move Down', del: 'Delete',
@@ -189,7 +187,6 @@ const UI = {
     includeLetter: '本周有主任司铎的话',
     titlePh: '标题', whenPh: '日期时间', authorPh: '作者',
     sortByDate: '按日期排序', addBox: '＋ 新增方框',
-    regularHint: '这部分每周沿用，修改会保留到下周。',
     dragTitle: '拖动改次序', sortDateTitle: '排序用的日期',
     translatedFrom: (src) => `由${({ en: '英文', zh: '中文', es: '西班牙文' })[src] || src}翻译`,
     moveUp: '上移', moveDown: '下移', del: '删除',
@@ -211,11 +208,11 @@ const UI = {
 // words that appear in the bulletin itself, per bulletin language
 const TEXT = {
   en: { title: 'This Week at Our Lady of the Angels', letter: 'From the Parish Priest', items: 'Notices & Activities',
-        regular: 'Regular Information', more: 'More information', newBox: 'New notice' },
+        more: 'More information', newBox: 'New notice' },
   zh: { title: '天使之母堂 本周简讯', letter: '主任司铎的话', items: '通告与活动',
-        regular: '常规资讯', more: '了解更多', newBox: '新通告' },
+        more: '了解更多', newBox: '新通告' },
   es: { title: 'Esta semana en Our Lady of the Angels', letter: 'Palabras del Párroco', items: 'Avisos y actividades',
-        regular: 'Información general', more: 'Más información', newBox: 'Nuevo aviso' },
+        more: 'Más información', newBox: 'Nuevo aviso' },
 };
 
 let uiLang = 'en';
@@ -506,18 +503,6 @@ function save() {
   }, 400);
 }
 
-function loadRegular() {
-  let saved = {};
-  try { saved = JSON.parse(localStorage.getItem(STORE_REGULAR) || '{}'); } catch (e) { saved = {}; }
-  const reg = {};
-  ALL_LANGS.forEach(l => { reg[l] = cleanHtml(saved[l] || DEFAULT_REGULAR[l]); });
-  return reg;
-}
-
-function saveRegular() {
-  try { localStorage.setItem(STORE_REGULAR, JSON.stringify(state.regular)); } catch (e) { /* ignore */ }
-}
-
 function loadPages() {
   try { return Object.assign({}, DEFAULT_PAGES, JSON.parse(localStorage.getItem(STORE_PAGES) || '{}')); }
   catch (e) { return Object.assign({}, DEFAULT_PAGES); }
@@ -540,7 +525,6 @@ function draftFromAI(data, langs) {
     v: 1, langs, date: data.bulletin_date || '', dayName: {},
     letter: { show: !!data.letter_present }, items: [],
     leftOut: Array.isArray(data.left_out) ? data.left_out : [],
-    regular: loadRegular(),
   };
   langs.forEach(l => {
     const tc = l === 'en' ? titleCase : (x) => x; // English titles in title case
@@ -568,13 +552,12 @@ function checkDraft(d) {
   if (!d.langs.length) throw new Error('no languages');
   d.dayName = d.dayName || {};
   d.letter = d.letter || { show: false };
-  d.regular = d.regular || loadRegular();
+  delete d.regular; // older drafts had a Regular Information part
   d.leftOut = Array.isArray(d.leftOut) ? d.leftOut : [];
   d.langs.forEach(l => {
     d.dayName[l] = String(d.dayName[l] || '');
     const L = d.letter[l] || {};
     d.letter[l] = { title: String(L.title || ''), author: String(L.author || ''), body: cleanHtml(L.body) };
-    d.regular[l] = cleanHtml(d.regular[l] || DEFAULT_REGULAR[l]);
   });
   d.items = d.items.map(it => {
     const item = { id: it.id || uid(), date: String(it.date || ''), source: String(it.source || ''),
@@ -818,10 +801,9 @@ function renderChecks() {
 
 // Only what the public page shows, cleaned once more.
 function publicCopy() {
-  const b = { v: 1, date: state.date, langs: state.langs.slice(), dayName: {}, letter: null, items: [], regular: {} };
+  const b = { v: 1, date: state.date, langs: state.langs.slice(), dayName: {}, letter: null, items: [] };
   state.langs.forEach(l => {
     b.dayName[l] = state.dayName[l] || '';
-    b.regular[l] = cleanHtml(state.regular[l]);
   });
   if (state.letter.show) {
     b.letter = {};
@@ -975,12 +957,6 @@ function renderEditor() {
         onclick: () => { state.items = sortByDate(state.items); save(); renderEditor(); } }),
       el('button', { type: 'button', text: t('addBox'), onclick: addItem })),
     list));
-
-  // regular information
-  ed.append(el('div', { class: 'part' },
-    el('h3', { text: T.regular }),
-    el('p', { class: 'hint', text: t('regularHint') }),
-    el('div', { class: 'box' }, richField(state.regular, view, saveRegular))));
 
   renderLeftOut();
 }

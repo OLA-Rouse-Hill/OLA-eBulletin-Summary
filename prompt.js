@@ -29,7 +29,8 @@ Write, in every requested language:
    - Regular activities of one group or community (e.g. the Chinese community's children's liturgy and catechumen class) may form one item without a date.
    - Changes to the usual schedule (Masses cancelled or moved, Adoration paused, office closed) ARE items.
    - Title: short. English titles in title case, e.g. "Decree Establishing the Parochial District of Box Hill and Gables". "when": the date(s) and time(s) as a reader needs them; empty if it does not apply.
-   - Body: short, plain sentences, in practice 20 to 80 words: what, where, who it is for, cost, how to register or whom to contact, deadline. Use a bullet list when there are several dates or times. Copy dates, times, places, prices, e-mail addresses and phone numbers exactly. Never add facts that are not in the bulletins.
+   - Body: in point form, so a reader grasps it at a glance. A bullet list (<ul><li>) of 2 to 5 points, each a few words and at most one short line: what, where, who it is for, cost, how to register or whom to contact, deadline. Summarise; do not copy paragraphs, and do not repeat the title or the "when". Only if the item needs one, a single short lead line before the list. Copy dates, times, places, prices, e-mail addresses and phone numbers exactly. Never add facts that are not in the bulletins.
+   - Pill labels: put up to three very short key facts of an item (2 to 5 words each, e.g. a price, "Bookings essential", "Bring a plate", "RSVP by 8 Jan", "All welcome") in <span class="pill">…</span>, like the rounded labels of the Chinese bulletin. Use them only where they help; not every item needs one.
    - date: YYYY-MM-DD of the first date that matters to the reader (the event, or a registration deadline if it comes first); empty string for ongoing notices.
    - source: which bulletin the item came from ("several" if more than one).
    - Order the items by date, nearest first; items without a date go last.
@@ -46,7 +47,7 @@ Write, in every requested language:
 5. When the bulletins disagree: for parish-wide details (Mass times, office hours, parish events) follow the English bulletin; for the Chinese community's own activities follow the Chinese bulletin. Mention the disagreement in "check".
    "check": if something is unclear, hard to read, or the bulletins disagree, say so briefly in English. Otherwise an empty string.
 
-Formatting of letter and item bodies: HTML using only <p>, <br>, <strong>, <em>, <u>, <ul>, <ol>, <li> and <a href="...">. No headings, classes or styles. Make e-mail addresses mailto: links and web addresses https:// links.
+Formatting of letter and item bodies: HTML using only <p>, <br>, <strong>, <em>, <u>, <ul>, <ol>, <li>, <a href="..."> and, in item bodies, <span class="pill">. No headings, other classes, or styles. Make e-mail addresses mailto: links and web addresses https:// links.
 
 Names of streets, schools, buildings and English group names (e.g. Y-Factor, Santa Sophia Catholic College) stay in English in every language; follow the glossary for everything it lists.`;
 

@@ -166,22 +166,41 @@ input.title:focus, input.when:focus, input.plain:focus { border-color: var(--acc
 .rich a { color: var(--accent-paper); }
 
 /* the formatting bar sits just above the text being edited */
-.toolbar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 3px; align-items: center;
-  padding: 4px; margin-top: 6px; background: #f7f4ee; border: 1px solid var(--accent-paper); border-bottom: 0;
-  border-radius: 6px 6px 0 0; color: #333; }
-.toolbar[hidden] { display: none; }
-.toolbar + .rich { border-color: var(--accent-paper); border-top-left-radius: 0; border-top-right-radius: 0; }
-.toolbar button { padding: 1px 9px; font-size: 14px; background: #fff; color: #333; border: 1px solid #d0c9bc; }
-.toolbar button:hover { border-color: var(--accent-paper); }
-.toolbar .sep { width: 1px; align-self: stretch; background: #d0c9bc; margin: 2px 3px; }
-.colour-btn { position: relative; }
-.colour-btn .bar { display: block; height: 3px; margin-top: -2px; border-radius: 2px; }
-.palette { position: absolute; z-index: 20; top: 100%; margin-top: 4px; padding: 8px; background: #fff;
-  border: 1px solid #d0c9bc; border-radius: 8px; box-shadow: 0 6px 20px rgba(0, 0, 0, .18);
-  display: grid; grid-template-columns: repeat(4, 28px); gap: 6px; }
-.palette[hidden] { display: none; }
-.palette button.swatch { width: 28px; height: 28px; padding: 0; border-radius: 6px; border: 1px solid rgba(0, 0, 0, .2); }
-.palette button.none { grid-column: 1 / -1; width: auto; height: auto; padding: 2px 8px; font-size: 13px; }
+.toolbar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 2px; align-items: center;
+  padding: 3px 4px; margin-top: 6px; background: #fbfaf7; border: 1px solid var(--accent-paper); border-bottom: 1px solid #e6e1d6;
+  border-radius: 6px 6px 0 0; color: #3a3f4a; }
+.toolbar + .rich { border-color: var(--accent-paper); border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+.toolbar button { display: inline-flex; align-items: center; justify-content: center; gap: 0; min-width: 32px; height: 32px;
+  padding: 0 4px; background: transparent; border: 1px solid transparent; border-radius: 6px; color: #3a3f4a; }
+.toolbar button:hover { background: #efece6; border-color: transparent; }
+.toolbar button.active { background: #e6e1d6; }
+.toolbar svg { width: 21px; height: 21px; fill: currentColor; display: block; }
+.toolbar svg.chev { width: 14px; height: 14px; margin-left: -2px; fill: #2c6fb7; }
+.toolbar .drop { fill: var(--fore-colour, #1f3a68); }
+.toolbar .drop-outline { fill: #fff; stroke: currentColor; stroke-width: 1.3; }
+.toolbar .pill-bg { fill: var(--back-colour, #d9d4ca); }
+.toolbar .sep { width: 1px; height: 22px; background: #ddd7cb; margin: 0 4px; }
+
+.menu-wrap { position: relative; display: inline-flex; }
+.menu { position: absolute; z-index: 20; top: 100%; left: 0; margin-top: 4px; padding: 8px; background: #fff; color: #333;
+  border: 1px solid #d0c9bc; border-radius: 8px; box-shadow: 0 6px 20px rgba(0, 0, 0, .18); }
+.menu.icons { display: flex; gap: 2px; padding: 4px; }
+.menu.colours { width: 232px; }
+.swatches { display: grid; grid-template-columns: repeat(6, 30px); gap: 6px; }
+.menu button.swatch { width: 30px; height: 30px; min-width: 0; padding: 0; border-radius: 6px; border: 1px solid rgba(0, 0, 0, .18); }
+.menu button.swatch:hover { outline: 2px solid #2c6fb7; outline-offset: 1px; }
+.menu .menu-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.menu input.hex { width: 90px; height: 30px; padding: 2px 6px; border: 1px solid #d0c9bc; border-radius: 6px;
+  font: 14px/1 Consolas, monospace; background: #fff; color: #333; }
+.menu input.hex.bad { border-color: #c0392b; }
+.menu input.picker { width: 34px; height: 30px; padding: 0; border: 1px solid #d0c9bc; border-radius: 6px; background: #fff; }
+.menu button.text-btn { width: auto; height: 30px; padding: 0 10px; border: 1px solid #d0c9bc; background: #fff; font-size: 13px; }
+.menu button.none { width: 100%; height: 28px; margin-top: 8px; border: 1px solid #d0c9bc; background: #fff; font-size: 13px; }
+
+/* a short fact in a rounded, highlighted label */
+.pill { display: inline-block; padding: 0 .75em; margin: 1px 1px; border-radius: 999px; background: #e4e0d8;
+  font-weight: 600; font-size: .92em; line-height: 1.75; }
+.rich blockquote { margin: 0 0 .5em 2em; }
 
 .notice { background: #f8efd5; color: #5f4a10; border-radius: 6px; padding: 4px 10px; margin: 4px 0;
   font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }

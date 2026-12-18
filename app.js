@@ -30,8 +30,12 @@ const UI = {
     step2Title: '2. Check and Edit', saveFile: 'Save Draft to File',
     hint2: 'Saved automatically on this computer. Drag ⠿ to change the order: it changes every language.',
     bulletinLang: 'Bulletin Language:',
-    bold: 'Bold', italic: 'Italic', underline: 'Underline', bullets: '• List', numbers: '1. Numbered',
-    link: '🔗 Link', unlink: 'Remove Link', clearFormat: 'Clear Formatting',
+    bold: 'Bold', italic: 'Italic', underline: 'Underline', bullets: 'Bullet List', numbers: 'Numbered List',
+    link: 'Add Link', unlink: 'Remove Link', clearFormat: 'Clear Formatting',
+    pill: 'Pill Label (Short Fact)', align: 'Alignment', alignLeft: 'Align Left', alignCenter: 'Centre',
+    alignRight: 'Align Right', alignJustify: 'Justify', list: 'Lists', outdent: 'Decrease Indent', indent: 'Increase Indent',
+    apply: 'Apply', customColour: 'Custom Colour (HEX)', hexInvalid: 'Please type a colour like #7A2E3A.',
+    pillTooLong: 'Select a few words within one line to make a pill.',
     textColour: 'Text Colour', highlight: 'Highlight Colour', noColour: 'No Colour',
     themeDark: '☾ Dark', themeLight: '☀ Light', themeTitle: 'Switch between light and dark',
     seasonTitle: (c, s) => `Liturgical colour today: ${c} (${s})`,
@@ -106,8 +110,12 @@ const UI = {
     step2Title: '2. 检查与修改', saveFile: '下载草稿',
     hint2: '自动保存在这台电脑上。拖动 ⠿ 可改次序：所有语言一起改。',
     bulletinLang: '简讯语言：',
-    bold: '粗体', italic: '斜体', underline: '底线', bullets: '• 列表', numbers: '1. 编号',
-    link: '🔗 链接', unlink: '取消链接', clearFormat: '清除格式',
+    bold: '粗体', italic: '斜体', underline: '底线', bullets: '项目符号', numbers: '编号列表',
+    link: '加入链接', unlink: '取消链接', clearFormat: '清除格式',
+    pill: '重点标签（简短资讯）', align: '对齐', alignLeft: '靠左', alignCenter: '置中',
+    alignRight: '靠右', alignJustify: '左右对齐', list: '列表', outdent: '减少缩排', indent: '增加缩排',
+    apply: '套用', customColour: '自订颜色（HEX）', hexInvalid: '请输入像 #7A2E3A 这样的颜色。',
+    pillTooLong: '请在同一行内选取几个字，才可变成重点标签。',
     textColour: '文字颜色', highlight: '底色', noColour: '无颜色',
     themeDark: '☾ 深色', themeLight: '☀ 浅色', themeTitle: '切换浅色或深色',
     seasonTitle: (c, s) => `今天的礼仪颜色：${c}（${s}）`,
@@ -317,13 +325,14 @@ function okColour(value, isText) {
   if (!/^(#[0-9a-f]{3,8}|rgba?\([0-9.,\s%]+\))$/.test(v)) return '';
   if (/^rgba\(.*,\s*0(\.0+)?\)$/.test(v)) return '';
   if (isText && /^(#000|#000000|rgb\(0, 0, 0\))$/.test(v)) return '';
-  if (/^(#fff|#ffffff|rgb\(255, 255, 255\))$/.test(v)) return '';
+  if (!isText && /^(#fff|#ffffff|rgb\(255, 255, 255\))$/.test(v)) return '';
   return v;
 }
 
 // Keep only simple formatting: paragraphs, bold, italic, underline, colours, lists, links.
 const KEEP = { P: 'P', DIV: 'P', BR: 'BR', STRONG: 'STRONG', B: 'STRONG', EM: 'EM', I: 'EM', U: 'U',
-               UL: 'UL', OL: 'OL', LI: 'LI', A: 'A' };
+               UL: 'UL', OL: 'OL', LI: 'LI', A: 'A', BLOCKQUOTE: 'BLOCKQUOTE' };
+const ALIGNS = ['left', 'center', 'right', 'justify'];
 function cleanHtml(html) {
   const doc = new DOMParser().parseFromString('<body>' + (html || '') + '</body>', 'text/html');
   const out = document.createElement('div');
@@ -339,6 +348,15 @@ function cleanHtml(html) {
         const back = okColour(st.backgroundColor, false);
         let target = dst;
         const wrap = (tagName) => { const e = document.createElement(tagName); target.append(e); target = e; };
+        if (n.classList.contains('pill')) {
+          const pill = document.createElement('span');
+          pill.className = 'pill';
+          if (colour) pill.style.color = colour;
+          if (back) pill.style.backgroundColor = back;
+          dst.append(pill);
+          walk(n, pill);
+          continue;
+        }
         if (/bold|[6-9]00/.test(st.fontWeight)) wrap('STRONG');
         if (st.fontStyle === 'italic') wrap('EM');
         if (/underline/.test(st.textDecoration || st.textDecorationLine || '')) wrap('U');
@@ -364,6 +382,8 @@ function cleanHtml(html) {
         continue;
       }
       const e = document.createElement(tag);
+      const align = (n.style && n.style.textAlign) || n.getAttribute('align') || '';
+      if (['P', 'LI', 'UL', 'OL'].includes(tag) && ALIGNS.includes(align) && align !== 'left') e.style.textAlign = align;
       dst.append(e);
       if (tag !== 'BR') walk(n, e);
     }
@@ -1077,91 +1097,169 @@ function renderLeftOut() {
 // ---------- formatting toolbar ----------
 // The bar is moved to sit just above the text box being edited.
 
-const TEXT_COLOURS = ['#7a2e3a', '#b3261e', '#a0522d', '#8a6a2f', '#2f5d4c', '#2c4a6e', '#4a3762', '#6b6b6b'];
-const BACK_COLOURS = ['#f6e7b8', '#fbe0c4', '#f6dde2', '#e6def0', '#dce8f5', '#dcebdc', '#eeeeee', '#fff6cc'];
+const TEXT_COLOURS = ['#1f1f1f', '#7a2e3a', '#c0392b', '#d35400', '#b7950b', '#2f5d4c',
+                      '#2e7d32', '#1f3a68', '#2c6fb7', '#5b3f8c', '#6b6b6b', '#ffffff'];
+const BACK_COLOURS = ['#ffd54f', '#e5c07b', '#ffab66', '#f4a7b9', '#e57373', '#a5d6a7',
+                      '#80cbc4', '#90caf9', '#b39ddb', '#d6d6d6', '#7a2e3a', '#2f5d4c'];
 let toolbar = null;
+let savedRange = null; // the selected text, kept while a menu or the HEX box has the cursor
 
 function parkToolbar() {
-  closePalettes();
+  closeMenus();
   $('editor').before(toolbar);
   toolbar.hidden = true;
 }
 
 function showToolbarAt(field) {
-  if (toolbar.nextElementSibling !== field) { closePalettes(); field.before(toolbar); }
+  if (toolbar.nextElementSibling !== field) { closeMenus(); field.before(toolbar); }
   toolbar.hidden = false;
 }
 
-function closePalettes() {
-  document.querySelectorAll('.palette').forEach(p => { p.hidden = true; });
+function closeMenus() {
+  document.querySelectorAll('.menu').forEach(m => { m.hidden = true; });
 }
 
-function buildPalettes() {
-  for (const [kind, colours] of [['fore', TEXT_COLOURS], ['back', BACK_COLOURS]]) {
-    const pal = $('palette-' + kind);
-    colours.forEach(c => pal.append(el('button', { type: 'button', class: 'swatch', 'data-colour': c, title: c,
-                                                   style: `background:${c}` })));
-    pal.append(el('button', { type: 'button', class: 'none', 'data-colour': '', 'data-i18n': 'noColour', text: t('noColour') }));
+function rememberSelection() {
+  const sel = window.getSelection();
+  if (sel.rangeCount && lastRich && lastRich.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+    savedRange = sel.getRangeAt(0).cloneRange();
   }
+}
+
+function restoreSelection() {
+  lastRich.focus();
+  if (savedRange && lastRich.contains(savedRange.commonAncestorContainer)) {
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(savedRange);
+  }
+}
+
+function buildColourMenus() {
+  for (const [kind, colours] of [['fore', TEXT_COLOURS], ['back', BACK_COLOURS]]) {
+    const menu = $('menu-' + kind);
+    const grid = el('div', { class: 'swatches' });
+    colours.forEach(c => grid.append(el('button', { type: 'button', class: 'swatch', 'data-colour': c, title: c.toUpperCase(),
+                                                    style: `background:${c}` })));
+    const picker = el('input', { type: 'color', class: 'picker', value: kind === 'fore' ? '#7a2e3a' : '#ffd54f' });
+    const hex = el('input', { type: 'text', class: 'hex', maxlength: '7', spellcheck: 'false', placeholder: '#7A2E3A',
+                              'data-i18n-title': 'customColour' });
+    const apply = el('button', { type: 'button', class: 'text-btn', 'data-hex-apply': kind, 'data-i18n': 'apply', text: t('apply') });
+    picker.addEventListener('input', () => { hex.value = picker.value.toUpperCase(); hex.classList.remove('bad'); });
+    hex.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); apply.click(); } });
+    menu.append(grid, el('div', { class: 'menu-row' }, picker, hex, apply),
+                el('button', { type: 'button', class: 'none', 'data-colour': '', 'data-i18n': 'noColour', text: t('noColour') }));
+  }
+}
+
+function pillAround(node) {
+  const elx = node && (node.nodeType === 1 ? node : node.parentElement);
+  const pill = elx && elx.closest('.pill');
+  return pill && lastRich.contains(pill) ? pill : null;
 }
 
 // Text colour ('fore') or background colour ('back'); no colour = remove it.
+// Inside a pill label with nothing selected, the colour goes to the whole label.
 function applyColour(kind, colour) {
-  document.execCommand('styleWithCSS', false, true);
-  document.execCommand(kind === 'fore' ? 'foreColor' : 'hiliteColor', false, colour || SENTINEL[kind]);
-  document.execCommand('styleWithCSS', false, false);
-  if (!colour) {
-    const mark = kind === 'fore' ? SENTINEL_RGB[0] : SENTINEL_RGB[1];
-    lastRich.querySelectorAll('[style], font[color]').forEach(n => {
-      if (kind === 'fore' && (n.style.color === mark || n.getAttribute('color') === SENTINEL.fore)) {
-        n.style.color = '';
-        n.removeAttribute('color');
-      }
-      if (kind === 'back' && n.style.backgroundColor === mark) n.style.backgroundColor = '';
-      if (n.getAttribute('style') !== null && !n.getAttribute('style').trim()) n.removeAttribute('style');
-    });
+  restoreSelection();
+  const sel = window.getSelection();
+  const range = sel.rangeCount ? sel.getRangeAt(0) : null;
+  const pill = range ? pillAround(range.commonAncestorContainer) : null;
+  if (pill && (range.collapsed || kind === 'back')) {
+    if (kind === 'fore') pill.style.color = colour || '';
+    else pill.style.backgroundColor = colour || '';
+    if (!pill.getAttribute('style').trim()) pill.removeAttribute('style');
+  } else {
+    document.execCommand('styleWithCSS', false, true);
+    document.execCommand(kind === 'fore' ? 'foreColor' : 'hiliteColor', false, colour || SENTINEL[kind]);
+    document.execCommand('styleWithCSS', false, false);
+    if (!colour) {
+      const mark = kind === 'fore' ? SENTINEL_RGB[0] : SENTINEL_RGB[1];
+      lastRich.querySelectorAll('[style], font[color]').forEach(n => {
+        if (kind === 'fore' && (n.style.color === mark || n.getAttribute('color') === SENTINEL.fore)) {
+          n.style.color = '';
+          n.removeAttribute('color');
+        }
+        if (kind === 'back' && n.style.backgroundColor === mark) n.style.backgroundColor = '';
+        if (n.getAttribute('style') !== null && !n.getAttribute('style').trim()) n.removeAttribute('style');
+      });
+    }
   }
+  if (colour) toolbar.style.setProperty(kind === 'fore' ? '--fore-colour' : '--back-colour', colour); // the icon shows the last colour
+}
+
+// Turn the selected words into a pill label, or a pill label back into plain text.
+function togglePill() {
+  restoreSelection();
+  const sel = window.getSelection();
+  if (!sel.rangeCount) return;
+  const range = sel.getRangeAt(0);
+  const pill = pillAround(range.commonAncestorContainer);
+  if (pill) { pill.replaceWith(...pill.childNodes); return; }
+  if (range.collapsed) { alert(t('pillTooLong')); return; }
+  const piece = range.cloneContents();
+  if (piece.querySelector('p, div, li, ul, ol, br, blockquote') || piece.textContent.length > 60) { alert(t('pillTooLong')); return; }
+  const span = document.createElement('span');
+  span.className = 'pill';
+  span.append(range.extractContents());
+  range.insertNode(span);
+  sel.removeAllRanges();
+  const after = document.createRange();
+  after.setStartAfter(span);
+  sel.addRange(after);
 }
 
 function setupToolbar() {
   toolbar = $('toolbar');
-  buildPalettes();
+  buildColourMenus();
   // keep the cursor and the selected text in the box while clicking the buttons
-  toolbar.addEventListener('mousedown', (e) => { if (e.target.closest('button')) e.preventDefault(); });
+  toolbar.addEventListener('mousedown', (e) => {
+    if (e.target.closest('button')) { e.preventDefault(); rememberSelection(); }
+  });
   toolbar.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.palette) {
-      const pal = $('palette-' + b.dataset.palette);
-      const wasOpen = !pal.hidden;
-      closePalettes();
-      pal.hidden = wasOpen;
+    if (b.dataset.menu) {
+      const menu = $('menu-' + b.dataset.menu);
+      const wasOpen = !menu.hidden;
+      closeMenus();
+      menu.hidden = wasOpen;
       return;
     }
     if (!lastRich || !document.body.contains(lastRich)) { alert(t('clickTextFirst')); return; }
-    lastRich.focus();
     if (b.dataset.colour !== undefined) {
-      applyColour(b.closest('.palette').id === 'palette-fore' ? 'fore' : 'back', b.dataset.colour);
-      closePalettes();
+      applyColour(b.closest('.menu').id === 'menu-fore' ? 'fore' : 'back', b.dataset.colour);
+      closeMenus();
+    } else if (b.dataset.hexApply) {
+      const hex = b.parentElement.querySelector('.hex');
+      const v = hex.value.trim().replace(/^#?/, '#');
+      if (!/^#[0-9a-f]{6}$/i.test(v)) { hex.classList.add('bad'); hex.title = t('hexInvalid'); hex.focus(); return; }
+      applyColour(b.dataset.hexApply, v.toLowerCase());
+      closeMenus();
+    } else if (b.dataset.cmd === 'pill') {
+      togglePill();
     } else if (b.dataset.cmd === 'link') {
-      const sel = window.getSelection();
-      const range = sel && sel.rangeCount ? sel.getRangeAt(0).cloneRange() : null;
       const url = safeUrl(prompt(t('urlOrEmail'), 'https://'));
       if (!url) return;
-      lastRich.focus();
-      if (range) { sel.removeAllRanges(); sel.addRange(range); }
-      if (range && !range.collapsed) document.execCommand('createLink', false, url);
+      restoreSelection();
+      const sel = window.getSelection();
+      if (sel.rangeCount && !sel.getRangeAt(0).collapsed) document.execCommand('createLink', false, url);
       else document.execCommand('insertHTML', false, `<a href="${escapeHtml(url)}">${escapeHtml(url.replace(/^mailto:/, ''))}</a>`);
     } else {
+      restoreSelection();
       document.execCommand(b.dataset.cmd, false, null);
+      if (b.closest('.menu')) closeMenus();
     }
     const { obj, key, onChange } = lastRich._bind;
     obj[key] = lastRich.innerHTML;
     save();
     if (onChange) onChange();
   });
-  // a click anywhere else closes an open colour list
-  document.addEventListener('mousedown', (e) => { if (!e.target.closest('.colour-btn')) closePalettes(); });
+  // a click anywhere else closes an open menu
+  document.addEventListener('mousedown', (e) => { if (!e.target.closest('.menu-wrap')) closeMenus(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.querySelector('.menu:not([hidden])')) { closeMenus(); restoreSelection(); }
+  });
 }
 
 // ---------- draft files ----------

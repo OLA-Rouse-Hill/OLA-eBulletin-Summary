@@ -1,0 +1,17 @@
+{
+ "v": 1,
+ "latest": "2026-12-13",
+ "bulletins": [
+  {
+   "date": "2026-12-13",
+   "langs": [
+    "en",
+    "zh"
+   ],
+   "dayName": {
+    "en": "Third Sunday of Advent",
+    "zh": "将临期第三主日"
+   }
+  }
+ ]
+}
